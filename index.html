@@ -1,190 +1,1235 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Quadly</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Quadly">
-<meta name="theme-color" content="#16382f">
-<style>
-:root {
-  --ink:#16302b; --pine:#16382f; --paper:#eef2ec; --card:#fff; --muted:#5a6d66;
-  --line:#d5ded6; --gold:#f2b138; --gold-soft:#fdf0d2;
-  --safe-top:env(safe-area-inset-top,0px);
-  --safe-bottom:env(safe-area-inset-bottom,0px);
-}
-* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-body, button, input, select, textarea { font-family:ui-rounded,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Digiicampus</title>
 
-/* ---------- Full-height layout ----------
-   One element (.app) owns the height. Everything else is sized from it.
-   Browser tab: 100dvh follows Safari's toolbars.
-   Home screen: there are no toolbars, so 100vh is used, and the script at the
-   bottom sets --app-h to the real screen height as a safety net. */
-html, body { height:100%; overflow:hidden; overscroll-behavior:none; background:var(--card); color:var(--ink); }
-.app {
-  position:absolute; top:0; left:0; right:0; margin:0 auto; max-width:480px;
-  height:100vh; height:100dvh;
-  display:flex; flex-direction:column; overflow:hidden; background:var(--paper);
-}
-@media (display-mode:standalone) { .app { height:100vh; } }
-.app.installed { height:var(--app-h,100vh); }
+  <!-- Full-screen / Standalone PWA meta tags (iOS Safari) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Digiicampus" />
 
-header { flex:none; background:var(--pine); color:#fff; padding:calc(var(--safe-top) + 12px) 16px 16px; display:flex; align-items:center; gap:10px; }
-header h1 { font-size:21px; font-weight:700; }
-.icon { width:44px; height:44px; border:0; border-radius:12px; background:none; color:inherit; font-size:22px; cursor:pointer; }
-main { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:18px 16px 24px; }
-/* The tab bar is in the flex column; its padding fills the home-indicator area. */
-.tabs { flex:none; display:flex; background:var(--card); border-top:1px solid var(--line); padding:6px 8px calc(var(--safe-bottom) + 6px); }
-.tabs button { flex:1; min-height:48px; border:0; border-radius:12px; background:none; color:var(--muted); font-size:14px; font-weight:600; cursor:pointer; }
-.tabs button.on { background:var(--gold-soft); color:var(--ink); }
+  <!-- Full-screen / Standalone PWA meta tags (Android Chrome) -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1b1a20" />
 
-.screen { display:none; } .screen.on { display:block; }
-.lead { font-size:15px; color:var(--muted); margin-bottom:14px; }
-h2 { font-size:17px; margin:20px 0 10px; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:10px; }
-.card b { display:block; font-size:16px; overflow-wrap:anywhere; }
-.card span { font-size:14px; color:var(--muted); overflow-wrap:anywhere; }
-.row { display:flex; align-items:center; gap:12px; }
-.row > div { flex:1; min-width:0; }
-.row input[type=checkbox] { width:24px; height:24px; accent-color:var(--pine); flex:none; }
-.done b { text-decoration:line-through; color:var(--muted); }
-.x { width:44px; height:44px; border:0; background:none; color:var(--muted); font-size:20px; cursor:pointer; }
-form { display:grid; gap:10px; margin-bottom:16px; }
-label { font-size:14px; font-weight:600; display:grid; gap:5px; }
-form input, form select, form textarea { width:100%; min-width:0; font-size:16px; padding:12px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); }
-.go { min-height:48px; border:0; border-radius:12px; background:var(--gold); color:var(--ink); font-size:16px; font-weight:700; cursor:pointer; }
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid var(--gold); outline-offset:1px; }
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-/* Drawer and backdrop fill .app, so they always end where it ends. */
-.shade { position:absolute; inset:0; background:rgba(10,25,21,.55); opacity:0; visibility:hidden; transition:.25s; z-index:5; }
-.drawer { position:absolute; top:0; bottom:0; left:0; width:80%; max-width:310px; background:var(--card); display:flex; flex-direction:column; transform:translateX(-100%); visibility:hidden; transition:.25s; z-index:6; }
-.open .shade { opacity:1; visibility:visible; }
-.open .drawer { transform:none; visibility:visible; }
-.brand { flex:none; background:var(--pine); color:#fff; padding:calc(var(--safe-top) + 24px) 20px 22px; }
-.brand strong { font-size:26px; } .brand p { font-size:14px; opacity:.85; margin-top:4px; }
-.links { flex:1; min-height:0; overflow-y:auto; padding:10px; }
-.links button { display:block; width:100%; min-height:48px; padding:0 14px; text-align:left; border:0; border-radius:12px; background:none; color:var(--ink); font-size:16px; font-weight:600; cursor:pointer; }
-.links button.on { background:var(--gold-soft); }
-.foot { flex:none; border-top:1px solid var(--line); padding:14px 20px calc(var(--safe-bottom) + 14px); font-size:13px; color:var(--muted); }
-@media (prefers-reduced-motion:reduce) { .shade,.drawer { transition:none; } }
-</style>
+  <style>
+    :root {
+      --bg-base: #1b1a20;
+      --bg-surface: #26242c;
+      --bg-elevated: #312f39;
+      --accent: #f05a58;
+      --accent-soft: rgba(240, 90, 88, 0.16);
+      --text-primary: #FFFFFF;
+      --text-secondary: #A9A6B3;
+      --text-muted: #787584;
+      --border: rgba(255, 255, 255, 0.08);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    /* Mobile App Shell — fills 100% edge-to-edge with no black gap */
+    .app-shell {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      max-width: 430px;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-base);
+    }
+
+    /* Match the standalone Home Screen sizing strategy used in Quadly. */
+    @media (display-mode: standalone) {
+      .app-shell { height: 100vh; }
+    }
+    .app-shell.installed {
+      height: var(--app-h, 100vh);
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(var(--safe-top) + 12px) 16px 12px;
+      background: var(--bg-base);
+      flex-shrink: 0;
+    }
+    .top-bar-left, .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .top-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn.white {
+      color: var(--text-primary);
+    }
+    .icon-btn:active {
+      background: rgba(255,255,255,0.08);
+    }
+    .badge {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Filter Pills */
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 16px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Scrollable Content */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px calc(max(12px, var(--safe-bottom)) + 80px);
+      -webkit-overflow-scrolling: touch;
+    }
+    .content.no-nav {
+      padding-bottom: max(20px, var(--safe-bottom));
+    }
+    .content.id-content {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 14px max(16px, var(--safe-bottom));
+      overflow-y: auto;
+    }
+
+    /* Empty State */
+    .empty-state {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--text-secondary);
+    }
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+      opacity: 0.9;
+    }
+    .empty-state h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .empty-state p {
+      font-size: 12.5px;
+      line-height: 1.5;
+      max-width: 260px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+    .status-chip {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .status-chip.green {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+
+    /* FAB */
+    .fab {
+      position: absolute;
+      right: 18px;
+      bottom: calc(max(12px, var(--safe-bottom)) + 74px);
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 8px 20px rgba(240, 90, 88, 0.35);
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: max(12px, var(--safe-bottom));
+      height: 60px;
+      background: rgba(38, 36, 44, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 8px;
+      z-index: 20;
+    }
+    .nav-item {
+      flex: 1;
+      height: 46px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent);
+    }
+    .nav-item svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* Slide-out Drawer */
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 40;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 82%;
+      max-width: 320px;
+      background: var(--bg-surface);
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer.open {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      padding: calc(var(--safe-top) + 22px) 16px 18px;
+      background: linear-gradient(135deg, #5e2e2f 0%, #2f2124 100%);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #36333e;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .avatar::after {
+      content: '';
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #4ade80;
+      border: 2px solid #36333e;
+    }
+    .drawer-user-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .drawer-user-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+    .drawer-user-meta {
+      font-size: 11px;
+      color: #e4e2e8;
+      line-height: 1.4;
+    }
+    .drawer-chevron {
+      color: rgba(255,255,255,0.7);
+      flex-shrink: 0;
+    }
+    .role-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 2px 12px;
+      border-radius: 999px;
+      background: rgba(240, 90, 88, 0.35);
+      color: #ffbebd;
+      font-size: 10.5px;
+      font-weight: 500;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 0 16px;
+    }
+    .drawer-section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 18px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .drawer-item:active {
+      background: rgba(255,255,255,0.06);
+    }
+    .drawer-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .drawer-icon-box.neutral {
+      background: rgba(255,255,255,0.08);
+      color: var(--text-primary);
+    }
+    .drawer-icon-box svg {
+      width: 18px;
+      height: 18px;
+    }
+    .drawer-footer {
+      padding: 12px 18px max(14px, var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+    .signout-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-weight: 500;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+
+    /* Digital ID Card View - Full Height Original Layout */
+    .id-toggle {
+      display: flex;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .id-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+    .id-toggle button.active {
+      background: rgba(255,255,255,0.12);
+      color: var(--accent);
+    }
+    .id-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .id-banner {
+      background: var(--accent);
+      height: 168px;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 26px;
+    }
+    .id-avatar-ring {
+      position: absolute;
+      bottom: -54px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .id-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #36333e;
+      color: var(--accent);
+      font-size: 28px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .id-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 68px 20px 20px;
+      text-align: center;
+    }
+    .id-name {
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .id-role {
+      display: inline-block;
+      align-self: center;
+      margin-top: 8px;
+      padding: 3px 12px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .id-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 16px;
+      text-align: left;
+      margin-top: 26px;
+    }
+    .id-field-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .id-field-val {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .id-hostel {
+      grid-column: span 2;
+    }
+    .code-box {
+      margin-top: auto;
+      padding-top: 24px;
+      cursor: pointer;
+    }
+    .code-box-inner {
+      background: #312f39;
+      border-radius: 16px;
+      padding: 22px 14px 18px;
+      position: relative;
+    }
+    .code-expand-icon {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      color: var(--text-secondary);
+      opacity: 0.8;
+    }
+    .code-white {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .code-number {
+      color: #18181b;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      margin-top: 6px;
+    }
+
+    /* Bottom Sheet for Expanded Barcode/QR */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 60;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #2f2d38;
+      border-radius: 22px 22px 0 0;
+      padding: 12px 20px max(28px, var(--safe-bottom));
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 70;
+      text-align: center;
+    }
+    .sheet.open {
+      transform: translateY(0);
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.22);
+      margin: 0 auto 14px;
+    }
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .sheet-header h4 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    /* Form Controls */
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: var(--text-primary);
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-<div class="app" id="app">
-  <header>
-    <button class="icon" id="menu" aria-label="Open menu">☰</button>
-    <h1 id="title">Today</h1>
-  </header>
-  <main id="main"></main>
-  <nav class="tabs" id="tabs" aria-label="Main"></nav>
-  <div class="shade" id="shade"></div>
-  <aside class="drawer" aria-label="Menu">
-    <div class="brand"><strong>Quadly</strong><p>My personal campus planner</p></div>
-    <nav class="links" id="links" aria-label="All screens"></nav>
-    <div class="foot">A personal project. Saved on this device only.</div>
-  </aside>
-</div>
+  <div class="app-shell">
 
-<script>
-/* Height safety net for home-screen mode. */
-const app = document.getElementById('app');
-const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-function fitHeight() {
-  if (!installed) return;
-  const phone = navigator.standalone === true; // iOS only
-  const landscape = innerWidth > innerHeight;
-  const full = landscape ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-  app.classList.add('installed');
-  app.style.setProperty('--app-h', (phone ? full : innerHeight) + 'px');
-}
-fitHeight();
-addEventListener('resize', fitHeight);
-addEventListener('pageshow', fitHeight);
-addEventListener('orientationchange', () => setTimeout(fitHeight, 250));
+    <!-- FEED SCREEN -->
+    <section id="screen-feed" class="screen active">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <span class="top-title">Feed</span>
+        </div>
+        <div class="top-bar-right">
+          <button class="icon-btn" onclick="showScreen('id')" aria-label="ID Card">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h6v6h-6z"/></svg>
+          </button>
+          <button class="icon-btn white" onclick="showScreen('reminders')" aria-label="Notifications">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="badge">21</span>
+          </button>
+        </div>
+      </div>
 
-/* Each list screen is described here: edit fields or starter items freely. */
-const screens = {
-  today:    { name:'Today' },
-  calendar: { name:'Calendar', lead:'Classes, meetings and plans.', add:'Add event',
-    fields:[['title','What','text'],['date','Day','date'],['time','Time','time'],['note','Where','text']] },
-  tasks:    { name:'Tasks', lead:'Things you need to get done.', add:'Add task', check:true,
-    fields:[['title','Task','text'],['date','Due','date']] },
-  clubs:    { name:'Clubs', lead:'Groups you belong to.', add:'Add club',
-    fields:[['title','Club','text'],['note','Notes','text']] },
-  drive:    { name:'Drive', lead:'Where your important files live.', add:'Add file note',
-    fields:[['title','File','text'],['note','Where it is saved','text']] },
-  requests: { name:'Requests', lead:'Keep track of requests you have made elsewhere.', add:'Track request', check:true,
-    fields:[['title','Request','text'],['note','Details','textarea']] }
-};
-const day = n => { const d = new Date(); d.setDate(d.getDate()+n);
-  return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-'); };
-let data = {
-  calendar:[{title:'Example: Economics lecture',date:day(0),time:'09:00',note:'Room 2'}],
-  tasks:[{title:'Example: Finish reading',date:day(1)}],
-  clubs:[{title:'Example: Photography club',note:'Meets on Fridays'}],
-  drive:[{title:'Example: Course handbook',note:'Files app, Study folder'}],
-  requests:[{title:'Example: Fix desk lamp',note:'Reported by email'}]
-};
-try { const s = JSON.parse(localStorage.getItem('quadly')); if (s) data = Object.assign(data, s); } catch (e) {}
-const save = () => { try { localStorage.setItem('quadly', JSON.stringify(data)); } catch (e) {} };
+      <div class="pill-row">
+        <button class="pill active" onclick="selectPill(this)">All Posts</button>
+        <button class="pill" onclick="selectPill(this)">Notice</button>
+        <button class="pill" onclick="selectPill(this)">Polls</button>
+        <button class="pill" onclick="selectPill(this)">Events</button>
+      </div>
 
-const main = document.getElementById('main');
-let current = 'today';
-function el(tag, props, ...kids) { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; }
-const when = i => [i.date && new Date(i.date+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}), i.time, i.note].filter(Boolean).join(' · ');
+      <div class="content">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+          </svg>
+          <h3>No posts yet</h3>
+          <p>Updates, notices, polls and events shared with you will show up here.</p>
+        </div>
+      </div>
 
-function card(key, item) {
-  const row = el('div', {className:'card row' + (item.done ? ' done' : '')});
-  if (screens[key].check) row.append(el('input', {type:'checkbox', checked:!!item.done, ariaLabel:'Done: '+item.title,
-    onchange:e => { item.done = e.target.checked; save(); render(); }}));
-  row.append(el('div', {}, el('b', {textContent:item.title}), el('span', {textContent:when(item)})));
-  row.append(el('button', {className:'x', textContent:'×', ariaLabel:'Remove '+item.title,
-    onclick:() => { data[key].splice(data[key].indexOf(item),1); save(); render(); }}));
-  return row;
-}
-function list(key, items, empty) {
-  return items.length ? items.map(i => card(key,i)) : [el('p', {className:'lead', textContent:empty})];
-}
-function render() {
-  const s = screens[current];
-  document.getElementById('title').textContent = s.name;
-  document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === current));
-  main.replaceChildren();
-  if (current === 'today') {
-    main.append(el('p', {className:'lead', textContent:new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}),
-      el('h2', {textContent:'On today'}),
-      ...list('calendar', data.calendar.filter(i => i.date === day(0)).sort((a,b)=>(a.time||'').localeCompare(b.time||'')), 'Nothing planned today.'),
-      el('h2', {textContent:'To do'}), ...list('tasks', data.tasks.filter(i => !i.done), 'All tasks done.'));
-    return;
-  }
-  const form = el('form', {});
-  s.fields.forEach(([k,l,t]) => {
-    const input = t === 'textarea' ? el('textarea', {name:k, rows:3}) : el('input', {name:k, type:t});
-    if (k === 'title') input.required = true;
-    if (current === 'calendar' && k === 'date') { input.required = true; input.value = day(0); }
-    form.append(el('label', {}, l, input));
-  });
-  form.append(el('button', {className:'go', textContent:s.add}));
-  form.onsubmit = e => { e.preventDefault();
-    const item = Object.fromEntries(new FormData(form)); item.title = item.title.trim();
-    if (!item.title) return;
-    data[current].unshift(item); save(); render(); };
-  const items = [...data[current]];
-  if (current === 'calendar') items.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  main.append(el('p', {className:'lead', textContent:s.lead}), form, ...list(current, items, 'Nothing here yet.'));
-}
-function go(key) { current = key; app.classList.remove('open'); render(); main.scrollTop = 0; }
-function link(key) { const b = el('button', {textContent:screens[key].name, onclick:() => go(key)}); b.dataset.go = key; return b; }
-document.getElementById('tabs').append(...['today','calendar','tasks'].map(link));
-document.getElementById('links').append(...Object.keys(screens).map(link));
-document.getElementById('menu').onclick = () => app.classList.add('open');
-document.getElementById('shade').onclick = () => app.classList.remove('open');
-addEventListener('keydown', e => { if (e.key === 'Escape') app.classList.remove('open'); });
-render();
-</script>
+      <button class="fab" onclick="showScreen('service')" aria-label="New">+</button>
+    </section>
+
+    <!-- DIGITAL ID CARD SCREEN -->
+    <section id="screen-id" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="showScreen('feed')" aria-label="Back">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="top-title">ID card</span>
+        </div>
+        <div class="id-toggle">
+          <button id="btn-barcode" class="active" onclick="setCodeMode('barcode')" aria-label="Barcode">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14"/></svg>
+          </button>
+          <button id="btn-qr" onclick="setCodeMode('qr')" aria-label="QR Code">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><path d="M15 15h3v3h-3zM20 20h1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="content id-content">
+        <div class="id-card">
+          <div class="id-banner">
+            <!-- Crisp Transparent-background ISB Logo -->
+            <svg height="28" viewBox="0 0 180 60" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ISB">
+              <g fill="#0B2A8F">
+                <!-- Circular wave emblem -->
+                <path d="M29 6C20.5 6 13.1 10.6 9.1 17.5C14.7 15.2 21.1 15.8 26.2 19.3C30.2 22.1 35.1 22.8 39.7 21.3C36.6 12.4 33.4 6 29 6Z" opacity="0.95"/>
+                <path d="M7.2 21.2C5.8 24.1 5 27.4 5 30.8C5 32.5 5.2 34.2 5.6 35.8C10.9 32.4 17.8 32.6 22.9 36.4C28.4 40.5 35.9 41 41.8 37.6C43.7 35.2 45 32.4 45.6 29.3C39.2 32.8 31.3 32.2 25.5 27.8C20.2 23.8 13.4 21.8 7.2 21.2Z"/>
+                <path d="M7.5 41.5C11.4 49.1 19.3 54.2 28.4 54.2C38.1 54.2 46.4 48.3 49.9 39.9C43.5 43.9 35.3 44 28.8 39.6C22.4 35.3 14.3 35.7 7.5 41.5Z"/>
+                <!-- Bird silhouette top-right of globe -->
+                <path d="M40.5 6.8C43.6 7.5 46.2 9.4 47.7 12.1C49.6 11.1 51.9 10.9 54 11.6C51.4 13.6 49.5 16.5 48.7 19.7C47.5 15.1 44.5 10.5 40.5 6.8Z"/>
+              </g>
+              <!-- Crisp bold ISB wordmark -->
+              <text x="66" y="43" fill="#0B2A8F" font-family="Poppins, -apple-system, BlinkMacSystemFont, sans-serif" font-weight="700" font-size="38" letter-spacing="1.5">ISB</text>
+            </svg>
+            <div class="id-avatar-ring">
+              <div class="id-avatar-inner">MC</div>
+            </div>
+          </div>
+
+          <div class="id-body">
+            <div class="id-name">Moksh Chugh</div>
+            <span class="id-role">Student</span>
+
+            <div class="id-grid">
+              <div>
+                <div class="id-field-label">Registration ID</div>
+                <div class="id-field-val">142510113</div>
+              </div>
+              <div>
+                <div class="id-field-label">Programme</div>
+                <div class="id-field-val">PGPYL</div>
+              </div>
+              <div>
+                <div class="id-field-label">Batch</div>
+                <div class="id-field-val">2025</div>
+              </div>
+              <div>
+                <div class="id-field-label">Contact</div>
+                <div class="id-field-val">91-9416678624</div>
+              </div>
+              <div class="id-hostel">
+                <div class="id-field-label">Hostel</div>
+                <div class="id-field-val">SV-04 H Block (Twin) -<br/>Room H26</div>
+              </div>
+            </div>
+
+            <div class="code-box" onclick="openSheet()">
+              <div class="code-box-inner">
+                <div class="code-expand-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                </div>
+                <div class="code-white" id="card-code-container"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HELP SCREEN -->
+    <section id="screen-help" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-title">Help</span></div>
+      </div>
+      <div class="content">
+        <div class="card" onclick="showScreen('service')">
+          <div class="card-title">IT &amp; Campus Support</div>
+          <div class="card-sub">Submit a ticket for Wi-Fi, portal login, or hostel maintenance.</div>
+          <span class="status-chip">Open Request</span>
+        </div>
+        <div class="card">
+          <div class="card-title">Academic Office</div>
+          <div class="card-sub">PGPYL Programme Office · Mon–Fri, 9:00 AM – 6:00 PM</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Security &amp; Emergency</div>
+          <div class="card-sub">24×7 Campus Helpdesk · Ext. 100</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REMINDERS SCREEN -->
+    <section id="screen-reminders" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-title">Reminders</span></div>
+      </div>
+      <div class="content">
+        <div class="card">
+          <div class="card-title">Term 1 Course Bidding</div>
+          <div class="card-sub">Closes today at 11:59 PM IST</div>
+          <span class="status-chip">Pending</span>
+        </div>
+        <div class="card">
+          <div class="card-title">ID Card Verification</div>
+          <div class="card-sub">Carry digital ID at SV-04 Hostel reception</div>
+          <span class="status-chip green">Verified</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDAR SCREEN -->
+    <section id="screen-calendar" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="showScreen('feed')">←</button>
+          <span class="top-title">Calendar</span>
+        </div>
+      </div>
+      <div class="content no-nav">
+        <div class="card">
+          <div class="card-title">09:00 AM · Managerial Economics</div>
+          <div class="card-sub">Auditorium 2 · Prof. R. Sharma</div>
+        </div>
+        <div class="card">
+          <div class="card-title">11:15 AM · Quantitative Methods</div>
+          <div class="card-sub">Lecture Hall B · Study Group 4</div>
+        </div>
+        <div class="card">
+          <div class="card-title">04:00 PM · Consulting Club Mixer</div>
+          <div class="card-sub">Student Lounge · Atrium</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DRIVE SCREEN -->
+    <section id="screen-drive" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="showScreen('feed')">←</button>
+          <span class="top-title">Drive</span>
+        </div>
+      </div>
+      <div class="content no-nav">
+        <div class="card">
+          <div class="card-title">PGPYL Handbook 2025.pdf</div>
+          <div class="card-sub">4.2 MB · Updated 2 days ago</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Hostel Guidelines - SV-04.pdf</div>
+          <div class="card-sub">1.1 MB · Shared by Admin</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOTHS SCREEN -->
+    <section id="screen-booths" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="showScreen('feed')">←</button>
+          <span class="top-title">Booths</span>
+        </div>
+      </div>
+      <div class="content no-nav">
+        <div class="card">
+          <div class="card-title">PGPYL 2025 Official</div>
+          <div class="card-sub">420 members · Announcements</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Product &amp; Tech Club</div>
+          <div class="card-sub">185 members · Case prep &amp; events</div>
+        </div>
+        <div class="card">
+          <div class="card-title">SV-04 H Block Residents</div>
+          <div class="card-sub">64 members · Hostel community</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICE ADMINISTRATION SCREEN -->
+    <section id="screen-service" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="showScreen('feed')">←</button>
+          <span class="top-title">Service administration</span>
+        </div>
+      </div>
+      <div class="content no-nav">
+        <div class="card">
+          <div class="card-title">New Service Request</div>
+          <div style="margin-top:10px;">
+            <select class="select" id="req-category">
+              <option>Hostel Maintenance</option>
+              <option>IT / Wi-Fi Support</option>
+              <option>Academic Certificate</option>
+            </select>
+            <textarea class="textarea" id="req-note" rows="3" placeholder="Describe your request..."></textarea>
+            <button class="btn-primary" onclick="submitRequest()">Submit Request</button>
+          </div>
+        </div>
+        <div id="req-list">
+          <div class="card">
+            <div class="card-title">Wi-Fi Access Reset</div>
+            <div class="card-sub">Ticket #ISB-4821 · Yesterday</div>
+            <span class="status-chip green">Resolved</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUPPORT SCREEN -->
+    <section id="screen-support" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="showScreen('feed')">←</button>
+          <span class="top-title">Digiicampus support</span>
+        </div>
+      </div>
+      <div class="content no-nav">
+        <div class="card">
+          <div class="card-title">App Version</div>
+          <div class="card-sub">v 3.0.0 · Up to date</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Contact Support</div>
+          <div class="card-sub">support@digiicampus.example · Mon–Sat</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN SCREEN -->
+    <section id="screen-login" class="screen">
+      <div class="content no-nav" style="display:flex;flex-direction:column;justify-content:center;">
+        <div style="text-align:center;margin-bottom:28px;">
+          <div style="font-size:22px;font-weight:700;color:var(--accent);">Digiicampus</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Student Portal Sign In</div>
+        </div>
+        <div class="card">
+          <input class="input" type="email" value="moksh.chugh@isb.edu" placeholder="Institution Email" />
+          <input class="input" type="password" value="••••••••" placeholder="Password" />
+          <button class="btn-primary" onclick="showScreen('feed')">Sign In</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-item active" data-tab="feed" onclick="showScreen('feed')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Feed</span>
+      </button>
+      <button class="nav-item" data-tab="help" onclick="showScreen('help')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Help</span>
+      </button>
+      <button class="nav-item" data-tab="reminders" onclick="showScreen('reminders')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Reminders</span>
+      </button>
+    </nav>
+
+    <!-- SLIDE-OUT DRAWER -->
+    <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+    <aside class="drawer" id="drawer">
+      <div class="drawer-header" onclick="closeDrawer(); showScreen('id');">
+        <div class="avatar">MC</div>
+        <div class="drawer-user-info">
+          <div class="drawer-user-name">Moksh Chugh</div>
+          <div class="drawer-user-meta">1st Year · Section</div>
+          <div class="drawer-user-meta">PGPYL-2025-Default</div>
+          <div class="drawer-user-meta">PGPYL</div>
+          <div class="drawer-user-meta">Academic and Student Affairs</div>
+          <div class="drawer-user-meta">142510113</div>
+          <span class="role-pill">Student</span>
+        </div>
+        <svg class="drawer-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+
+      <div class="drawer-body">
+        <div class="drawer-section-label"><span>Campus Life</span><span>⌄</span></div>
+        <div class="drawer-item" onclick="closeDrawer(); showScreen('calendar');">
+          <div class="drawer-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </div>
+          <span>Calendar</span>
+        </div>
+        <div class="drawer-item" onclick="closeDrawer(); showScreen('drive');">
+          <div class="drawer-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <span>Drive</span>
+        </div>
+        <div class="drawer-item" onclick="closeDrawer(); showScreen('booths');">
+          <div class="drawer-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <span>Booths</span>
+        </div>
+
+        <div class="drawer-section-label"><span>Administration</span><span>⌄</span></div>
+        <div class="drawer-item" onclick="closeDrawer(); showScreen('service');">
+          <div class="drawer-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <span>Service administration</span>
+        </div>
+
+        <div class="drawer-section-label"><span>External Links</span><span>2 ›</span></div>
+        <div class="drawer-item" onclick="closeDrawer(); showScreen('support');">
+          <div class="drawer-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <span>Digiicampus support</span>
+        </div>
+        <div class="drawer-item" onclick="closeDrawer(); showScreen('login');">
+          <div class="drawer-icon-box neutral">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg>
+          </div>
+          <span>Switch account</span>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <button class="signout-btn" onclick="closeDrawer(); showScreen('login');">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span>Sign out</span>
+        </button>
+        <span style="color:var(--text-muted);font-size:11.5px;">v 3.0.0</span>
+      </div>
+    </aside>
+
+    <!-- EXPANDABLE BARCODE / QR SHEET -->
+    <div class="sheet-backdrop" id="sheet-backdrop" onclick="closeSheet()"></div>
+    <div class="sheet" id="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h4 id="sheet-title">Barcode</h4>
+        <button class="icon-btn white" onclick="closeSheet()">✕</button>
+      </div>
+      <div class="code-white" id="sheet-code-container" style="padding:18px;"></div>
+      <div style="margin-top:16px;font-size:15px;font-weight:600;letter-spacing:1.5px;">142510113</div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Hold this up to the reader</div>
+    </div>
+
+  </div>
+
+  <script>
+    /* Full-height safety net for iPhone Home Screen / standalone mode.
+       Uses the same screen-dimension approach as the supplied Quadly example. */
+    const appShell = document.querySelector('.app-shell');
+    const installed = navigator.standalone === true ||
+      window.matchMedia('(display-mode: standalone)').matches;
+
+    function fitHeight() {
+      if (!installed || !appShell) return;
+
+      const isIOSHomeScreen = navigator.standalone === true;
+      const landscape = window.innerWidth > window.innerHeight;
+      const fullHeight = landscape
+        ? Math.min(window.screen.width, window.screen.height)
+        : Math.max(window.screen.width, window.screen.height);
+
+      appShell.classList.add('installed');
+      appShell.style.setProperty(
+        '--app-h',
+        (isIOSHomeScreen ? fullHeight : window.innerHeight) + 'px'
+      );
+    }
+
+    fitHeight();
+    window.addEventListener('resize', fitHeight, { passive: true });
+    window.addEventListener('pageshow', fitHeight);
+    window.addEventListener('orientationchange', () => {
+      window.setTimeout(fitHeight, 250);
+    });
+
+    let codeMode = 'barcode';
+
+    const barcodeSVG = (h) => `
+      <svg width="100%" height="${h}" viewBox="0 0 260 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" width="3" height="60" fill="#111"/><rect x="11" width="6" height="60" fill="#111"/>
+        <rect x="21" width="2" height="60" fill="#111"/><rect x="27" width="5" height="60" fill="#111"/>
+        <rect x="37" width="3" height="60" fill="#111"/><rect x="45" width="7" height="60" fill="#111"/>
+        <rect x="57" width="2" height="60" fill="#111"/><rect x="64" width="4" height="60" fill="#111"/>
+        <rect x="73" width="6" height="60" fill="#111"/><rect x="84" width="2" height="60" fill="#111"/>
+        <rect x="91" width="5" height="60" fill="#111"/><rect x="101" width="3" height="60" fill="#111"/>
+        <rect x="109" width="7" height="60" fill="#111"/><rect x="121" width="2" height="60" fill="#111"/>
+        <rect x="128" width="4" height="60" fill="#111"/><rect x="137" width="6" height="60" fill="#111"/>
+        <rect x="148" width="3" height="60" fill="#111"/><rect x="156" width="5" height="60" fill="#111"/>
+        <rect x="166" width="2" height="60" fill="#111"/><rect x="173" width="6" height="60" fill="#111"/>
+        <rect x="184" width="4" height="60" fill="#111"/><rect x="193" width="2" height="60" fill="#111"/>
+        <rect x="200" width="7" height="60" fill="#111"/><rect x="212" width="3" height="60" fill="#111"/>
+        <rect x="220" width="5" height="60" fill="#111"/><rect x="230" width="2" height="60" fill="#111"/>
+        <rect x="237" width="6" height="60" fill="#111"/><rect x="248" width="4" height="60" fill="#111"/>
+      </svg>`;
+
+    const qrSVG = (size) => `
+      <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="6" width="28" height="28" fill="none" stroke="#111" stroke-width="6"/>
+        <rect x="14" y="14" width="12" height="12" fill="#111"/>
+        <rect x="66" y="6" width="28" height="28" fill="none" stroke="#111" stroke-width="6"/>
+        <rect x="74" y="14" width="12" height="12" fill="#111"/>
+        <rect x="6" y="66" width="28" height="28" fill="none" stroke="#111" stroke-width="6"/>
+        <rect x="14" y="74" width="12" height="12" fill="#111"/>
+        <rect x="44" y="12" width="8" height="8" fill="#111"/><rect x="44" y="28" width="8" height="16" fill="#111"/>
+        <rect x="12" y="44" width="16" height="8" fill="#111"/><rect x="44" y="52" width="12" height="12" fill="#111"/>
+        <rect x="64" y="44" width="12" height="8" fill="#111"/><rect x="82" y="44" width="10" height="18" fill="#111"/>
+        <rect x="44" y="72" width="10" height="18" fill="#111"/><rect x="64" y="64" width="14" height="10" fill="#111"/>
+        <rect x="80" y="76" width="12" height="14" fill="#111"/>
+      </svg>`;
+
+    function renderCodes() {
+      const cardEl = document.getElementById('card-code-container');
+      const sheetEl = document.getElementById('sheet-code-container');
+      const titleEl = document.getElementById('sheet-title');
+      if (codeMode === 'barcode') {
+        cardEl.innerHTML = `${barcodeSVG(58)}<div class="code-number">142510113</div>`;
+        sheetEl.innerHTML = `${barcodeSVG(92)}<div class="code-number">142510113</div>`;
+        titleEl.textContent = 'Barcode';
+      } else {
+        cardEl.innerHTML = `${qrSVG(92)}<div class="code-number">142510113</div>`;
+        sheetEl.innerHTML = `${qrSVG(180)}`;
+        titleEl.textContent = 'QR Code';
+      }
+    }
+
+    function setCodeMode(mode) {
+      codeMode = mode;
+      document.getElementById('btn-barcode').classList.toggle('active', mode === 'barcode');
+      document.getElementById('btn-qr').classList.toggle('active', mode === 'qr');
+      renderCodes();
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('screen-' + name);
+      if (target) target.classList.add('active');
+
+      const showNav = ['feed', 'help', 'reminders'].includes(name);
+      document.getElementById('bottom-nav').style.display = showNav ? 'flex' : 'none';
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === name);
+      });
+    }
+
+    function openDrawer() {
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('drawer-backdrop').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('drawer-backdrop').classList.remove('open');
+    }
+
+    function openSheet() {
+      document.getElementById('sheet').classList.add('open');
+      document.getElementById('sheet-backdrop').classList.add('open');
+    }
+    function closeSheet() {
+      document.getElementById('sheet').classList.remove('open');
+      document.getElementById('sheet-backdrop').classList.remove('open');
+    }
+
+    function selectPill(el) {
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function submitRequest() {
+      const cat = document.getElementById('req-category').value;
+      const note = document.getElementById('req-note').value.trim() || 'Request submitted';
+      const list = document.getElementById('req-list');
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<div class="card-title">${cat}</div><div class="card-sub">${note} · Just now</div><span class="status-chip">Open</span>`;
+      list.prepend(card);
+      document.getElementById('req-note').value = '';
+    }
+
+    renderCodes();
+  </script>
 </body>
 </html>
