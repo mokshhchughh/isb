@@ -2,1322 +2,1130 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Digiicampus — ISB Student Portal</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Poppins Font -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Digiicampus</title>
+
+  <!-- Full-screen / Standalone PWA meta tags (iOS Safari) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Digiicampus" />
+
+  <!-- Full-screen / Standalone PWA meta tags (Android Chrome) -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#121212" />
+
+  <!-- Google Fonts: Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --bg-primary: #121212;
+      --bg-base: #121212;
       --bg-surface: #1C1C1E;
-      --bg-card: #1E1E22;
-      --bg-secondary: #28282B;
-      --border-subtle: #333336;
-      --accent-red: #F04848;
-      --accent-red-tint: rgba(240, 72, 72, 0.14);
+      --bg-elevated: #262629;
+      --accent: #F04848;
+      --accent-soft: rgba(240, 72, 72, 0.16);
       --text-primary: #FFFFFF;
-      --text-secondary: #9E9EA4;
-      --status-online: #4ADE80;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --border: rgba(255, 255, 255, 0.08);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
-      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      background-color: #09090B;
+      background: #0a0a0a;
       color: var(--text-primary);
-      min-height: 100vh;
-      overflow-x: hidden;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
     }
 
-    /* Desktop centered mobile viewport frame */
+    /* Mobile App Shell */
     .app-shell {
       position: relative;
       width: 100%;
       max-width: 430px;
-      min-height: 100vh;
+      height: 100dvh;
       margin: 0 auto;
-      background-color: var(--bg-primary);
+      background: var(--bg-base);
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
-      display: flex;
+      box-shadow: 0 0 40px rgba(0,0,0,0.6);
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
       flex-direction: column;
-      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+    .screen.active {
+      display: flex;
     }
 
-    @media (min-width: 450px) {
-      .app-shell {
-        border-left: 1px solid #27272A;
-        border-right: 1px solid #27272A;
-      }
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(var(--safe-top) + 12px) 16px 10px;
+      background: var(--bg-base);
+      flex-shrink: 0;
     }
-
-    /* Views */
-    .view {
+    .top-bar-left, .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .top-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+    .icon-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn.white {
+      color: var(--text-primary);
+    }
+    .icon-btn:active {
+      background: rgba(255,255,255,0.08);
+    }
+    .badge {
       position: absolute;
-      inset: 0;
+      top: 1px;
+      right: 1px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Filter Pills */
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 16px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Scrollable Content */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px calc(var(--safe-bottom) + 84px);
+      -webkit-overflow-scrolling: touch;
+    }
+    .content.no-nav {
+      padding-bottom: calc(var(--safe-bottom) + 24px);
+    }
+
+    /* Empty State */
+    .empty-state {
+      height: 100%;
       display: flex;
       flex-direction: column;
-      background-color: var(--bg-primary);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--text-secondary);
+    }
+    .empty-state svg {
+      width: 46px;
+      height: 46px;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+      opacity: 0.9;
+    }
+    .empty-state h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .empty-state p {
+      font-size: 12px;
+      line-height: 1.5;
+      max-width: 240px;
     }
 
-    .view-hidden-right {
-      transform: translateX(100%);
-      pointer-events: none;
-      opacity: 0;
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .card-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+    .status-chip {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .status-chip.green {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
     }
 
-    .view-active {
-      transform: translateX(0);
-      pointer-events: auto;
-      opacity: 1;
+    /* FAB */
+    .fab {
+      position: absolute;
+      right: 18px;
+      bottom: calc(var(--safe-bottom) + 78px);
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 8px 20px rgba(240, 72, 72, 0.35);
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: calc(var(--safe-bottom) + 12px);
+      height: 58px;
+      background: rgba(28, 28, 30, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 8px;
+      z-index: 20;
+    }
+    .nav-item {
+      flex: 1;
+      height: 44px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent);
+    }
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
     }
 
     /* Slide-out Drawer */
-    .drawer-scrim {
+    .drawer-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(2px);
-      z-index: 40;
+      background: rgba(0, 0, 0, 0.6);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.25s ease;
+      z-index: 40;
     }
-
-    .drawer-scrim.open {
+    .drawer-backdrop.open {
       opacity: 1;
       pointer-events: auto;
     }
-
-    .drawer-panel {
+    .drawer {
       position: absolute;
       top: 0;
       left: 0;
       bottom: 0;
-      width: 78%;
-      max-width: 335px;
-      background-color: var(--bg-surface);
-      z-index: 50;
+      width: 82%;
+      max-width: 320px;
+      background: var(--bg-surface);
       transform: translateX(-100%);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
       display: flex;
       flex-direction: column;
-      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.6);
-      overflow-y: auto;
+      overflow: hidden;
     }
-
-    .drawer-panel.open {
+    .drawer.open {
       transform: translateX(0);
     }
-
-    .drawer-header-bg {
-      background: linear-gradient(160deg, rgba(240, 72, 72, 0.22) 0%, rgba(120, 42, 42, 0.14) 55%, #1C1C1E 100%);
+    .drawer-header {
+      padding: calc(var(--safe-top) + 20px) 18px 16px;
+      background: linear-gradient(135deg, #5a2a2a 0%, #2a1d1f 100%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #2f2f35;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .avatar::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4ade80;
+      border: 2px solid #2f2f35;
+    }
+    .drawer-user-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .drawer-user-meta {
+      font-size: 10.5px;
+      color: #d4d4d8;
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+    .role-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(240, 72, 72, 0.25);
+      color: #ffb4b4;
+      font-size: 10px;
+      font-weight: 500;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 0 calc(var(--safe-bottom) + 16px);
+    }
+    .drawer-section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .drawer-item:active {
+      background: rgba(255,255,255,0.06);
+    }
+    .drawer-icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .drawer-icon-box.neutral {
+      background: rgba(255,255,255,0.08);
+      color: var(--text-primary);
+    }
+    .drawer-footer {
+      padding: 10px 18px calc(var(--safe-bottom) + 12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .signout-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-weight: 500;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
     }
 
-    /* Collapsible menu transition */
-    .accordion-content {
-      max-height: 300px;
+    /* Digital ID Card View */
+    .id-toggle {
+      display: flex;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .id-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+    .id-toggle button.active {
+      background: rgba(255,255,255,0.12);
+      color: var(--accent);
+    }
+    .id-card {
+      background: var(--bg-surface);
+      border-radius: 18px;
       overflow: hidden;
-      transition: max-height 0.26s ease, opacity 0.2s ease;
-      opacity: 1;
+      border: 1px solid var(--border);
+      margin-top: 4px;
     }
-    .accordion-content.collapsed {
-      max-height: 0;
-      opacity: 0;
+    .id-banner {
+      background: var(--accent);
+      height: 112px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 14px;
+    }
+    .id-avatar-ring {
+      position: absolute;
+      bottom: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .id-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #2f2f35;
+      color: var(--accent);
+      font-size: 22px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .id-body {
+      padding: 48px 18px 14px;
+      text-align: center;
+    }
+    .id-name {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .id-role {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 10px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .id-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+      text-align: left;
+      margin-top: 16px;
+    }
+    .id-field-label {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+    .id-field-val {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+    .id-hostel {
+      grid-column: span 2;
+    }
+    .code-box {
+      margin-top: 14px;
+      background: #232327;
+      border-radius: 12px;
+      padding: 14px 12px 10px;
+      cursor: pointer;
+      position: relative;
+    }
+    .code-white {
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .code-number {
+      color: #18181b;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-top: 4px;
     }
 
-    .chevron-icon {
-      transition: transform 0.24s ease;
-    }
-    .chevron-icon.rotated {
-      transform: rotate(-90deg);
-    }
-
-    /* Bottom Sheet Modal for Expanded Barcode/QR */
-    .sheet-scrim {
+    /* Bottom Sheet for Expanded Barcode/QR */
+    .sheet-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.58);
-      z-index: 60;
+      background: rgba(0,0,0,0.65);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
+      z-index: 60;
     }
-    .sheet-scrim.open {
+    .sheet-backdrop.open {
       opacity: 1;
       pointer-events: auto;
     }
-
-    .bottom-sheet {
+    .sheet {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
-      background-color: #242429;
-      border-top-left-radius: 26px;
-      border-top-right-radius: 26px;
+      background: #26262b;
+      border-radius: 22px 22px 0 0;
+      padding: 12px 20px calc(var(--safe-bottom) + 26px);
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 70;
-      padding: 12px 20px 32px;
-      transform: translateY(105%);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.65);
-      border-top: 1px solid #35353A;
+      text-align: center;
     }
-    .bottom-sheet.open {
+    .sheet.open {
       transform: translateY(0);
     }
-
-    /* Subtle scrollbar hiding */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.22);
+      margin: 0 auto 14px;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .sheet-header h4 {
+      font-size: 15px;
+      font-weight: 600;
     }
 
-    /* Toast notification */
-    .toast {
-      position: absolute;
-      bottom: 92px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: #2C2C30;
+    /* Form Controls */
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-size: 12.5px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
       color: #fff;
-      border: 1px solid #3F3F46;
-      padding: 7px 14px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 500;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 80;
-      white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .btn-secondary {
+      width: 100%;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
+  <div class="app-shell">
 
-  <!-- Mobile App Container -->
-  <div class="app-shell" id="app">
-
-    <!-- ==========================================
-         VIEW 1: FEED SCREEN (Default Home View)
-         ========================================== -->
-    <section id="view-feed" class="view view-active">
-      <!-- Top App Bar -->
-      <header class="flex items-center justify-between px-4 pt-5 pb-3 select-none">
-        <!-- Hamburger Icon -->
-        <button id="btn-open-drawer" aria-label="Open menu" class="p-2 -ml-2 rounded-xl active:bg-[#28282B] transition">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F04848" stroke-width="2.4" stroke-linecap="round">
-            <line x1="3.5" y1="6.5" x2="20.5" y2="6.5" />
-            <line x1="3.5" y1="12" x2="20.5" y2="12" />
-            <line x1="3.5" y1="17.5" x2="20.5" y2="17.5" />
-          </svg>
-        </button>
-
-        <!-- Center Title -->
-        <h1 class="text-[16px] font-semibold text-white tracking-[-0.01em]">Feed</h1>
-
-        <!-- Right Action Icons -->
-        <div class="flex items-center gap-2 -mr-1">
-          <!-- QR / ID Card Scan Icon -->
-          <button id="btn-open-id-top" aria-label="Open ID card" class="p-2 rounded-xl active:bg-[#28282B] transition">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F04848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 8V6a2 2 0 0 1 2-2h2" />
-              <path d="M16 4h2a2 2 0 0 1 2 2v2" />
-              <path d="M20 16v2a2 2 0 0 1-2 2h-2" />
-              <path d="M8 20H6a2 2 0 0 1-2-2v-2" />
-              <rect x="8" y="8" width="3" height="3" rx="0.5" />
-              <rect x="13" y="8" width="3" height="3" rx="0.5" />
-              <rect x="8" y="13" width="3" height="3" rx="0.5" />
-              <rect x="13" y="13" width="3" height="3" rx="0.5" />
-            </svg>
+    <!-- FEED SCREEN -->
+    <section id="screen-feed" class="screen active">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>
-
-          <!-- Notification Bell with Badge -->
-          <button id="btn-notifications" aria-label="Notifications" class="relative p-2 rounded-xl active:bg-[#28282B] transition">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F04848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
-            <span class="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#F04848] text-white text-[9.5px] font-bold flex items-center justify-center leading-none border border-[#121212]">
-              21
-            </span>
+          <span class="top-title">Feed</span>
+        </div>
+        <div class="top-bar-right">
+          <button class="icon-btn" onclick="showScreen('id')" aria-label="ID Card">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h6v6h-6z"/></svg>
+          </button>
+          <button class="icon-btn white" onclick="showScreen('reminders')" aria-label="Notifications">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="badge">21</span>
           </button>
         </div>
-      </header>
-
-      <!-- Filter Pill Row -->
-      <div class="flex items-center justify-between px-4 py-2.5 gap-2">
-        <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar flex-1">
-          <!-- Search Icon -->
-          <button id="btn-search" aria-label="Search posts" class="p-1.5 text-white shrink-0 active:opacity-70 transition">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="7.5" />
-              <line x1="20.5" y1="20.5" x2="16.5" y2="16.5" />
-            </svg>
-          </button>
-
-          <!-- Pill Tabs -->
-          <button data-filter="All Posts" class="filter-pill active shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-medium transition border border-[#F04848] text-[#F04848] bg-[rgba(240,72,72,0.14)]">
-            All Posts
-          </button>
-          <button data-filter="Notice" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-medium transition border border-[#333336] text-white bg-[#28282B]">
-            Notice
-          </button>
-          <button data-filter="Polls" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-medium transition border border-[#333336] text-white bg-[#28282B]">
-            Polls
-          </button>
-        </div>
-
-        <!-- Sliders / Filter Icon -->
-        <button id="btn-filter-options" aria-label="Filter options" class="p-1.5 text-white shrink-0 active:opacity-70 transition">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="17" x2="20" y2="17" />
-            <circle cx="9" cy="7" r="2.2" fill="#121212" />
-            <circle cx="15" cy="17" r="2.2" fill="#121212" />
-          </svg>
-        </button>
       </div>
 
-      <!-- Empty State Body -->
-      <main class="flex-1 flex flex-col items-center justify-center px-10 pb-28 text-center">
-        <div class="mb-4 text-[#C4C4CA]">
-          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 10.5L12 3l9 7.5" />
-            <path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5" />
-            <path d="M9.5 20.5v-5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5.5" />
+      <div class="pill-row">
+        <button class="pill active" onclick="selectPill(this)">All Posts</button>
+        <button class="pill" onclick="selectPill(this)">Notice</button>
+        <button class="pill" onclick="selectPill(this)">Polls</button>
+        <button class="pill" onclick="selectPill(this)">Events</button>
+      </div>
+
+      <div class="content">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
           </svg>
+          <h3>No posts yet</h3>
+          <p>Updates, notices, polls and events shared with you will show up here.</p>
         </div>
-        <h2 id="empty-state-title" class="text-[15.5px] font-semibold text-white mb-1.5">No posts yet</h2>
-        <p id="empty-state-sub" class="text-[12.5px] leading-[1.5] text-[#9E9EA4] max-w-[260px]">
-          Updates, notices, polls and events shared with you will show up here.
-        </p>
-      </main>
+      </div>
 
-      <!-- Floating Action Button (FAB) -->
-      <button id="btn-fab" aria-label="Create post" class="absolute right-5 bottom-[96px] w-[54px] h-[54px] rounded-[16px] bg-[#F04848] hover:bg-[#e53e3e] active:scale-95 transition flex items-center justify-center shadow-[0_6px_20px_rgba(240,72,72,0.38)] z-20">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round">
-          <line x1="12" y1="5" x2="12" y2="19" />
-          <line x1="5" y1="12" x2="19" y2="12" />
-        </svg>
-      </button>
-
-      <!-- Floating Pill Bottom Navigation Bar -->
-      <nav class="absolute left-4 right-4 bottom-5 h-[62px] bg-[#1C1C1E] border border-[#2C2C30] rounded-full px-1.5 flex items-center justify-between shadow-[0_10px_30px_rgba(0,0,0,0.6)] z-20">
-        <!-- Feed (Active) -->
-        <button data-nav="Feed" class="nav-btn active flex-1 h-[50px] rounded-full flex flex-col items-center justify-center gap-0.5 bg-[#2A2A2E] text-[#F04848] transition">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 10.5L12 3l9 7.5" />
-            <path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5" />
-            <path d="M9.5 20.5v-5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5.5" />
-          </svg>
-          <span class="text-[10px] font-semibold leading-none mt-0.5">Feed</span>
-        </button>
-
-        <!-- Help -->
-        <button data-nav="Help" class="nav-btn flex-1 h-[50px] rounded-full flex flex-col items-center justify-center gap-0.5 text-[#C4C4CA] transition">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="8.5" />
-            <circle cx="12" cy="12" r="3.2" />
-            <line x1="6" y1="6" x2="9.6" y2="9.6" />
-            <line x1="18" y1="6" x2="14.4" y2="9.6" />
-            <line x1="6" y1="18" x2="9.6" y2="14.4" />
-            <line x1="18" y1="18" x2="14.4" y2="14.4" />
-          </svg>
-          <span class="text-[10px] font-medium leading-none mt-0.5">Help</span>
-        </button>
-
-        <!-- Reminders -->
-        <button data-nav="Reminders" class="nav-btn flex-1 h-[50px] rounded-full flex flex-col items-center justify-center gap-0.5 text-[#C4C4CA] transition">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-          </svg>
-          <span class="text-[10px] font-medium leading-none mt-0.5">Reminders</span>
-        </button>
-      </nav>
+      <button class="fab" onclick="showScreen('service')" aria-label="New">+</button>
     </section>
 
-    <!-- ==========================================
-         VIEW 2: SLIDE-OUT NAVIGATION DRAWER
-         ========================================== -->
-    <div id="drawer-scrim" class="drawer-scrim"></div>
-    <aside id="drawer-panel" class="drawer-panel no-scrollbar" aria-label="Navigation Drawer">
-      <!-- Top Profile Header (Clickable -> Opens ID Card) -->
-      <button id="btn-drawer-profile" class="drawer-header-bg w-full text-left px-5 pt-10 pb-6 flex items-center gap-3.5 border-b border-[#2C2C30] active:brightness-110 transition">
-        <!-- Circular Avatar with online dot -->
-        <div class="relative shrink-0">
-          <div class="w-[58px] h-[58px] rounded-full bg-[#2C2C2E] border border-[#3E3E42] flex items-center justify-center">
-            <span class="text-[#F04848] font-bold text-[17px] tracking-wide">AS</span>
-          </div>
-          <span class="absolute bottom-0.5 right-0.5 w-[12px] h-[12px] rounded-full bg-[#4ADE80] border-2 border-[#1C1C1E]"></span>
-        </div>
-
-        <!-- Profile Text -->
-        <div class="flex-1 min-w-0">
-          <div class="text-[14.5px] font-semibold text-white leading-tight truncate">Anshika Srivastava</div>
-          <div class="text-[10.5px] text-[#B8B8BE] leading-[1.4] mt-1">
-            1st Year • Section<br />
-            PGPYL-2025-Default<br />
-            PGPYL<br />
-            Academic and Student Affairs<br />
-            <span class="text-[#D4D4DA] font-medium">142510154</span>
-          </div>
-          <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-[#8A3B3B] text-white text-[10px] font-semibold">
-            Student
-          </span>
-        </div>
-
-        <!-- Right Chevron -->
-        <svg class="shrink-0 text-[#9E9EA4]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
-      </button>
-
-      <!-- Collapsible Menu Sections -->
-      <div class="flex-1 px-4 py-4 space-y-4">
-        <!-- CAMPUS LIFE -->
-        <div>
-          <button data-accordion="campus-life" class="accordion-toggle w-full flex items-center justify-between px-1 py-1.5 text-[10.5px] font-semibold tracking-[0.06em] text-[#A1A1AA] uppercase">
-            <span>Campus Life</span>
-            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
+    <!-- DIGITAL ID CARD SCREEN -->
+    <section id="screen-id" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="showScreen('feed')" aria-label="Back">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
-
-          <div id="accordion-campus-life" class="accordion-content mt-1.5 space-y-1">
-            <button data-nav-view="view-calendar" class="drawer-nav-btn w-full flex items-center gap-3.5 px-1 py-2.5 rounded-xl active:bg-[#28282B] transition text-left">
-              <span class="w-[34px] h-[34px] rounded-[10px] bg-[#28282B] flex items-center justify-center text-[#F04848]">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-              </span>
-              <span class="text-[13px] font-medium text-white">Calendar</span>
-            </button>
-
-            <button data-nav-view="view-drive" class="drawer-nav-btn w-full flex items-center gap-3.5 px-1 py-2.5 rounded-xl active:bg-[#28282B] transition text-left">
-              <span class="w-[34px] h-[34px] rounded-[10px] bg-[#28282B] flex items-center justify-center text-[#F04848]">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-                </svg>
-              </span>
-              <span class="text-[13px] font-medium text-white">Drive</span>
-            </button>
-
-            <button data-nav-view="view-booths" class="drawer-nav-btn w-full flex items-center gap-3.5 px-1 py-2.5 rounded-xl active:bg-[#28282B] transition text-left">
-              <span class="w-[34px] h-[34px] rounded-[10px] bg-[#28282B] flex items-center justify-center text-[#F04848]">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-              </span>
-              <span class="text-[13px] font-medium text-white">Booths</span>
-            </button>
-          </div>
+          <span class="top-title">ID card</span>
         </div>
-
-        <div class="h-[1px] bg-[#2C2C30] mx-1"></div>
-
-        <!-- ADMINISTRATION -->
-        <div>
-          <button data-accordion="admin" class="accordion-toggle w-full flex items-center justify-between px-1 py-1.5 text-[10.5px] font-semibold tracking-[0.06em] text-[#A1A1AA] uppercase">
-            <span>Administration</span>
-            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
+        <div class="id-toggle">
+          <button id="btn-barcode" class="active" onclick="setCodeMode('barcode')" aria-label="Barcode">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14"/></svg>
           </button>
-
-          <div id="accordion-admin" class="accordion-content mt-1.5">
-            <button data-nav-view="view-service" class="drawer-nav-btn w-full flex items-center gap-3.5 px-1 py-2.5 rounded-xl active:bg-[#28282B] transition text-left">
-              <span class="w-[34px] h-[34px] rounded-[10px] bg-[#28282B] flex items-center justify-center text-[#F04848]">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M12 3v3m0 12v3M3 12h3m12 0h3m-2.6-6.4-2.1 2.1M7.7 16.3l-2.1 2.1m0-12.8 2.1 2.1m8.6 8.6 2.1 2.1" />
-                </svg>
-              </span>
-              <span class="text-[13px] font-medium text-white">Service administration</span>
-            </button>
-          </div>
+          <button id="btn-qr" onclick="setCodeMode('qr')" aria-label="QR Code">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><path d="M15 15h3v3h-3zM20 20h1"/></svg>
+          </button>
         </div>
-
-        <div class="h-[1px] bg-[#2C2C30] mx-1"></div>
-
-        <!-- EXTERNAL LINKS -->
-        <button data-nav-view="view-external" class="drawer-nav-btn w-full flex items-center justify-between px-1 py-1.5 active:opacity-80 transition">
-          <span class="text-[10.5px] font-semibold tracking-[0.06em] text-[#A1A1AA] uppercase">External Links</span>
-          <span class="flex items-center gap-2">
-            <span class="min-w-[19px] h-[19px] px-1.5 rounded-md bg-[rgba(240,72,72,0.2)] text-[#F04848] text-[10px] font-bold flex items-center justify-center">2</span>
-            <svg class="text-[#9E9EA4]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </span>
-        </button>
       </div>
 
-      <!-- Bottom Footer Links -->
-      <div class="px-4 pb-6 pt-3 border-t border-[#2C2C30] space-y-1">
-        <button data-nav-view="view-support" class="drawer-nav-btn w-full flex items-center gap-3.5 px-1 py-2.5 rounded-xl active:bg-[#28282B] transition text-left">
-          <span class="w-[34px] h-[34px] rounded-[10px] bg-[#28282B] flex items-center justify-center text-[#F04848]">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
+      <div class="content no-nav">
+        <div class="id-card">
+          <div class="id-banner">
+            <!-- Transparent-background ISB Logo -->
+            <svg height="22" viewBox="0 0 180 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g fill="#0B2A8F">
+                <path d="M27 6c-7 0-13.2 3.2-17.3 8.2 5.4-2.1 11.4-1.5 16.3 1.9 3.6 2.5 7.9 3.2 12.1 2.1-3.1-7.2-10.2-12.2-18.1-12.2h7z"/>
+                <path d="M6.4 19.6C4.9 22.4 4 25.6 4 29c0 1.4.2 2.8.5 4.1 4.6-2.8 10.6-2.6 15.1.8 4.9 3.7 11.5 4.1 16.8 1.1 1.6-2 2.8-4.4 3.4-7-5.7 3.1-12.7 2.6-17.9-1.3-4.6-3.5-10.3-5.9-15.5-7.1z"/>
+                <path d="M6.2 37.8C9.8 44.5 16.9 49 25 49c8.6 0 16-5.1 19.3-12.5-5.6 3.5-12.8 3.6-18.5-.2-5.7-3.8-13.3-3.5-19.6 1.5z"/>
+                <path d="M39 7c2.4.6 4.4 2.2 5.6 4.3 1.6-.9 3.5-1.1 5.3-.5-2.1 1.7-3.6 4.1-4.3 6.8-.9-3.9-3.3-7.6-6.6-10.6z"/>
+                <text x="64" y="40" font-family="Poppins, sans-serif" font-weight="700" font-size="36" letter-spacing="1.5">ISB</text>
+              </g>
             </svg>
-          </span>
-          <span class="text-[13px] font-medium text-white">Digiicampus support</span>
-        </button>
+            <div class="id-avatar-ring">
+              <div class="id-avatar-inner">AS</div>
+            </div>
+          </div>
 
-        <button id="btn-open-switch-account" class="w-full flex items-center gap-3.5 px-1 py-2.5 rounded-xl active:bg-[#28282B] transition text-left">
-          <span class="w-[34px] h-[34px] rounded-[10px] flex items-center justify-center text-white">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="17 1 21 5 17 9" />
-              <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-              <polyline points="7 23 3 19 7 15" />
-              <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-            </svg>
-          </span>
-          <span class="text-[13px] font-medium text-white">Switch account</span>
-        </button>
+          <div class="id-body">
+            <div class="id-name">Anshika Srivastava</div>
+            <span class="id-role">Student</span>
 
-        <div class="flex items-center justify-between px-1 py-2.5">
-          <button id="btn-open-signout" class="flex items-center gap-3.5 text-[#F04848] active:opacity-75 transition">
-            <span class="w-[34px] h-[34px] rounded-[10px] flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-            </span>
-            <span class="text-[13px] font-semibold">Sign out</span>
-          </button>
-          <span class="text-[11px] text-[#9E9EA4] font-medium pr-2">v 3.0.0</span>
+            <div class="id-grid">
+              <div>
+                <div class="id-field-label">Registration ID</div>
+                <div class="id-field-val">142510154</div>
+              </div>
+              <div>
+                <div class="id-field-label">Programme</div>
+                <div class="id-field-val">PGPYL</div>
+              </div>
+              <div>
+                <div class="id-field-label">Batch</div>
+                <div class="id-field-val">2025</div>
+              </div>
+              <div>
+                <div class="id-field-label">Contact</div>
+                <div class="id-field-val">91-9034223901</div>
+              </div>
+              <div class="id-hostel">
+                <div class="id-field-label">Hostel</div>
+                <div class="id-field-val">SV-04 C Block (Twin) · Room C25</div>
+              </div>
+            </div>
+
+            <div class="code-box" onclick="openSheet()">
+              <div class="code-white" id="card-code-container">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <!-- HELP SCREEN -->
+    <section id="screen-help" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-title">Help</span></div>
+      </div>
+      <div class="content">
+        <div class="card" onclick="showScreen('service')">
+          <div class="card-title">IT &amp; Campus Support</div>
+          <div class="card-sub">Submit a ticket for Wi-Fi, portal login, or hostel maintenance.</div>
+          <span class="status-chip">Open Request</span>
+        </div>
+        <div class="card">
+          <div class="card-title">Academic Office</div>
+          <div class="card-sub">PGPYL Programme Office · Mon–Fri, 9:00 AM – 6:00 PM</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Security &amp; Emergency</div>
+          <div class="card-sub">24×7 Campus Helpdesk · Ext. 100</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REMINDERS SCREEN -->
+    <section id="screen-reminders" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-title">Reminders</span></div>
+      </div>
+      <div class="content">
+        <div class="card">
+          <div class="card-title">Term 1 Course Bidding</div>
+          <div class="card-sub">Closes today at 11:59 PM IST</div>
+          <span class="status-chip">Pending</span>
+        </div>
+        <div class="card">
+          <div class="card-title">ID Card Verification</div>
+          <div class="card-sub">Carry digital ID at SV-04 Hostel reception</div>
+          <span class="status-chip green">Verified</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDAR SCREEN -->
+    <section id="screen-calendar" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="showScreen('feed')">←</button>
+          <span class="top-title">Calendar</span>
+        </div>
+      </div>
+      <div class="content no-nav">
+        <div class="card">
+          <div class="card-title">09:00 AM · Managerial Economics</div>
+          <div class="card-sub">Auditorium 2 · Prof. R. Sharma</div>
+        </div>
+        <div class="card">
+          <div class="card-title">11:15 AM · Quantitative Methods</div>
+          <div class="card-sub">Lecture Hall B · Study Group 4</div>
+        </div>
+        <div class="card">
+          <div class="card-title">04:00 PM · Consulting Club Mixer</div>
+          <div class="card-sub">Student Lounge · Atrium</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DRIVE SCREEN -->
+    <section id="screen-drive" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="showScreen('feed')">←</button>
+          <span class="top-title">Drive</span>
+        </div>
+      </div>
+      <div class="content no-nav">
+        <div class="card">
+          <div class="card-title">PGPYL Handbook 2025.pdf</div>
+          <div class="card-sub">4.2 MB · Updated 2 days ago</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Hostel Guidelines - SV-04.pdf</div>
+          <div class="card-sub">1.1 MB · Shared by Admin</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOTHS SCREEN -->
+    <section id="screen-booths" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="showScreen('feed')">←</button>
+          <span class="top-title">Booths</span>
+        </div>
+      </div>
+      <div class="content no-nav">
+        <div class="card">
+          <div class="card-title">PGPYL 2025 Official</div>
+          <div class="card-sub">420 members · Announcements</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Product &amp; Tech Club</div>
+          <div class="card-sub">185 members · Case prep &amp; events</div>
+        </div>
+        <div class="card">
+          <div class="card-title">SV-04 C Block Residents</div>
+          <div class="card-sub">64 members · Hostel community</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICE ADMINISTRATION SCREEN -->
+    <section id="screen-service" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="showScreen('feed')">←</button>
+          <span class="top-title">Service administration</span>
+        </div>
+      </div>
+      <div class="content no-nav">
+        <div class="card">
+          <div class="card-title">New Service Request</div>
+          <div style="margin-top:10px;">
+            <select class="select" id="req-category">
+              <option>Hostel Maintenance</option>
+              <option>IT / Wi-Fi Support</option>
+              <option>Academic Certificate</option>
+            </select>
+            <textarea class="textarea" id="req-note" rows="3" placeholder="Describe your request..."></textarea>
+            <button class="btn-primary" onclick="submitRequest()">Submit Request</button>
+          </div>
+        </div>
+        <div id="req-list">
+          <div class="card">
+            <div class="card-title">Wi-Fi Access Reset</div>
+            <div class="card-sub">Ticket #ISB-4821 · Yesterday</div>
+            <span class="status-chip green">Resolved</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUPPORT SCREEN -->
+    <section id="screen-support" class="screen">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn" onclick="showScreen('feed')">←</button>
+          <span class="top-title">Digiicampus support</span>
+        </div>
+      </div>
+      <div class="content no-nav">
+        <div class="card">
+          <div class="card-title">App Version</div>
+          <div class="card-sub">v 3.0.0 · Up to date</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Contact Support</div>
+          <div class="card-sub">support@digiicampus.example · Mon–Sat</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN SCREEN (after Sign out) -->
+    <section id="screen-login" class="screen">
+      <div class="content no-nav" style="display:flex;flex-direction:column;justify-content:center;">
+        <div style="text-align:center;margin-bottom:28px;">
+          <div style="font-size:22px;font-weight:700;color:var(--accent);">Digiicampus</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Student Portal Sign In</div>
+        </div>
+        <div class="card">
+          <input class="input" type="email" value="anshika.srivastava@isb.edu" placeholder="Institution Email" />
+          <input class="input" type="password" value="••••••••" placeholder="Password" />
+          <button class="btn-primary" onclick="showScreen('feed')">Sign In</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAV (shown on Feed, Help, Reminders) -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-item active" data-tab="feed" onclick="showScreen('feed')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Feed</span>
+      </button>
+      <button class="nav-item" data-tab="help" onclick="showScreen('help')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Help</span>
+      </button>
+      <button class="nav-item" data-tab="reminders" onclick="showScreen('reminders')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Reminders</span>
+      </button>
+    </nav>
+
+    <!-- SLIDE-OUT DRAWER -->
+    <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+    <aside class="drawer" id="drawer">
+      <div class="drawer-header" onclick="closeDrawer(); showScreen('id');">
+        <div class="avatar">AS</div>
+        <div>
+          <div class="drawer-user-name">Anshika Srivastava</div>
+          <div class="drawer-user-meta">1st Year · Section PGPYL-2025-Default<br/>PGPYL · Academic &amp; Student Affairs<br/>142510154</div>
+          <span class="role-pill">Student</span>
+        </div>
+      </div>
+
+      <div class="drawer-body">
+        <div class="drawer-section-label"><span>Campus Life</span><span>⌄</span></div>
+        <div class="drawer-item" onclick="closeDrawer(); showScreen('calendar');">
+          <div class="drawer-icon-box">📅</div><span>Calendar</span>
+        </div>
+        <div class="drawer-item" onclick="closeDrawer(); showScreen('drive');">
+          <div class="drawer-icon-box">📁</div><span>Drive</span>
+        </div>
+        <div class="drawer-item" onclick="closeDrawer(); showScreen('booths');">
+          <div class="drawer-icon-box">👥</div><span>Booths</span>
+        </div>
+
+        <div class="drawer-section-label"><span>Administration</span><span>⌄</span></div>
+        <div class="drawer-item" onclick="closeDrawer(); showScreen('service');">
+          <div class="drawer-icon-box">⚙️</div><span>Service administration</span>
+        </div>
+
+        <div class="drawer-section-label"><span>External Links</span><span>2 ›</span></div>
+        <div class="drawer-item" onclick="closeDrawer(); showScreen('support');">
+          <div class="drawer-icon-box">?</div><span>Digiicampus support</span>
+        </div>
+        <div class="drawer-item" onclick="closeDrawer(); showScreen('login');">
+          <div class="drawer-icon-box neutral">⇄</div><span>Switch account</span>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <button class="signout-btn" onclick="closeDrawer(); showScreen('login');">⎋ Sign out</button>
+        <span style="color:var(--text-muted);font-size:11px;">v 3.0.0</span>
       </div>
     </aside>
 
-    <!-- ==========================================
-         VIEW 3: DIGITAL ID CARD VIEW (Refined & Slightly Lifted)
-         ========================================== -->
-    <section id="view-idcard" class="view view-hidden-right">
-      <!-- Top App Bar -->
-      <header class="flex items-center justify-between px-4 pt-4 pb-2.5 select-none">
-        <button id="btn-back-feed" aria-label="Back to Feed" class="p-2 -ml-2 rounded-xl text-[#F04848] active:bg-[#28282B] transition">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
-
-        <h1 class="text-[16px] font-semibold text-white tracking-[-0.01em]">ID card</h1>
-
-        <!-- Segmented Toggle: Barcode / QR -->
-        <div class="flex items-center bg-[#28282B] border border-[#333336] rounded-full p-1 gap-0.5">
-          <button id="toggle-barcode" aria-label="Show Barcode" class="w-[36px] h-[28px] rounded-full bg-[#3A3A3F] text-[#F04848] flex items-center justify-center transition">
-            <svg width="17" height="15" viewBox="0 0 20 16" fill="currentColor">
-              <rect x="1" y="1" width="1.8" height="14" rx="0.5" />
-              <rect x="4.5" y="1" width="1.2" height="14" rx="0.5" />
-              <rect x="7.5" y="1" width="2.2" height="14" rx="0.5" />
-              <rect x="11.5" y="1" width="1.2" height="14" rx="0.5" />
-              <rect x="14.2" y="1" width="1.8" height="14" rx="0.5" />
-              <rect x="17.5" y="1" width="1.5" height="14" rx="0.5" />
-            </svg>
-          </button>
-          <button id="toggle-qr" aria-label="Show QR Code" class="w-[36px] h-[28px] rounded-full text-[#9E9EA4] flex items-center justify-center transition">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <path d="M14 14h3v3h-3z" />
-              <path d="M20 14v3" />
-              <path d="M14 20h6" />
-            </svg>
-          </button>
-        </div>
-      </header>
-
-      <!-- Scrollable Card Area -->
-      <div class="flex-1 overflow-y-auto no-scrollbar px-4 pt-1 pb-6">
-        <div class="bg-[#1E1E22] rounded-[22px] overflow-hidden border border-[#2D2D32] shadow-[0_14px_38px_rgba(0,0,0,0.5)]">
-          <!-- Solid Coral-Red Top Banner (Slightly shorter height) -->
-          <div class="relative h-[132px] bg-[#F04848] flex items-start justify-center pt-4">
-            <!-- Noticeably smaller transparent-background ISB Logo Mark (#0B2A8F) -->
-            <div class="flex items-center gap-1.5 select-none" aria-label="ISB Logo">
-              <svg width="24" height="24" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M27.5 6.5C30.8 7.6 32.8 10.6 34 13.3C36.3 12.1 39.2 12.2 41.2 13.5C38.6 13.9 36.1 15.1 34.1 16.9C32.2 15.4 30.8 11.4 27.5 6.5Z" fill="#0B2A8F"/>
-                <path d="M9.5 11.8C16.2 9.4 22.8 12.2 26.8 17.6C30.2 22.2 35.6 24.4 42.2 21.8C41.8 20.1 41.2 18.6 40.3 17.2C35.2 19.6 30.8 18.3 27.5 14.2C23.5 9.1 16.4 7.8 9.5 11.8Z" fill="#0B2A8F"/>
-                <path d="M5.6 18.5C13.6 14.6 21.2 18.1 25.4 23.6C29.5 29 35.8 31.3 43.3 27.6C43.5 25.8 43.3 24 42.9 22.4C35.8 26.6 29.8 24.8 25.8 19.7C21.5 14.3 13.2 12.2 5.6 18.5Z" fill="#0B2A8F"/>
-                <path d="M4.2 25.5C4.8 35.9 13.4 44.1 24 44.1C32.4 44.1 39.6 38.9 42.5 31.5C34.8 35.2 27.8 33.4 23.3 27.8C18.8 22.1 11.4 20.6 4.2 25.5Z" fill="#0B2A8F"/>
-              </svg>
-              <span class="text-[#0B2A8F] font-bold text-[17px] tracking-[0.04em] leading-none">ISB</span>
-            </div>
-
-            <!-- Overlapping Circular Avatar (Slightly tighter) -->
-            <div class="absolute left-1/2 -bottom-[46px] -translate-x-1/2 w-[94px] h-[94px] rounded-full bg-[#2C2C2E] border-[5px] border-[#1E1E22] flex items-center justify-center shadow-lg">
-              <span class="text-[#F04848] font-bold text-[28px] tracking-wide">AS</span>
-            </div>
-          </div>
-
-          <!-- Student Identity Content -->
-          <div class="pt-[56px] px-5 pb-4">
-            <h2 class="text-center text-[18.5px] font-semibold text-white tracking-[-0.01em]">
-              Anshika Srivastava
-            </h2>
-            <div class="flex justify-center mt-1.5">
-              <span class="px-2.5 py-0.5 rounded-[6px] bg-[#9E3D3D] text-white text-[10.5px] font-semibold tracking-wide">
-                Student
-              </span>
-            </div>
-
-            <!-- 2-Column Metadata Grid -->
-            <div class="grid grid-cols-2 gap-x-4 gap-y-3 mt-4">
-              <div>
-                <div class="text-[10.5px] text-[#9E9EA4] font-medium">Registration ID</div>
-                <div class="text-[12.5px] font-semibold text-white mt-0.5 tracking-wide">142510154</div>
-              </div>
-              <div>
-                <div class="text-[10.5px] text-[#9E9EA4] font-medium">Programme</div>
-                <div class="text-[12.5px] font-semibold text-white mt-0.5">PGPYL</div>
-              </div>
-              <div>
-                <div class="text-[10.5px] text-[#9E9EA4] font-medium">Batch</div>
-                <div class="text-[12.5px] font-semibold text-white mt-0.5">2025</div>
-              </div>
-              <div>
-                <div class="text-[10.5px] text-[#9E9EA4] font-medium">Contact</div>
-                <div class="text-[12.5px] font-semibold text-white mt-0.5">91-9034223901</div>
-              </div>
-              <div class="col-span-2">
-                <div class="text-[10.5px] text-[#9E9EA4] font-medium">Hostel</div>
-                <div class="text-[12.5px] font-semibold text-white mt-0.5">SV-04 C Block (Twin) • Room C25</div>
-              </div>
-            </div>
-
-            <!-- Bottom Barcode / QR Frame -->
-            <div id="id-code-trigger" role="button" tabindex="0" aria-label="Expand code" class="relative mt-5 bg-[#27272C] rounded-[16px] p-3 pt-5 cursor-pointer active:scale-[0.985] transition border border-[#323238]">
-              <span class="absolute top-2 right-2.5 text-[#C4C4CA]">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="15 3 21 3 21 9" />
-                  <polyline points="9 21 3 21 3 15" />
-                  <line x1="21" y1="3" x2="14" y2="10" />
-                  <line x1="3" y1="21" x2="10" y2="14" />
-                </svg>
-              </span>
-
-              <!-- Barcode Card -->
-              <div id="card-barcode-wrap" class="bg-white rounded-[10px] px-3.5 py-2.5 flex flex-col items-center justify-center">
-                <svg class="w-full h-[50px]" viewBox="0 0 280 58" preserveAspectRatio="none" aria-label="Barcode 142510154">
-                  <g fill="#111111" id="svg-barcode-bars"></g>
-                </svg>
-                <span class="text-[#27272A] text-[10.5px] font-medium tracking-[0.14em] mt-1">142510154</span>
-              </div>
-
-              <!-- QR Code Card (hidden by default) -->
-              <div id="card-qr-wrap" class="hidden bg-white rounded-[10px] p-3.5 flex-col items-center justify-center">
-                <svg class="w-[104px] h-[104px]" viewBox="0 0 100 100" id="svg-qr-code" aria-label="QR Code 142510154"></svg>
-                <span class="text-[#27272A] text-[10.5px] font-medium tracking-[0.14em] mt-1.5">142510154</span>
-              </div>
-            </div>
-          </div>
-        </div>
+    <!-- EXPANDABLE BARCODE / QR SHEET -->
+    <div class="sheet-backdrop" id="sheet-backdrop" onclick="closeSheet()"></div>
+    <div class="sheet" id="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h4 id="sheet-title">Barcode</h4>
+        <button class="icon-btn white" onclick="closeSheet()">✕</button>
       </div>
-    </section>
-
-    <!-- ==========================================
-         VIEW 4: CALENDAR
-         ========================================== -->
-    <section id="view-calendar" class="view view-hidden-right">
-      <header class="flex items-center justify-between px-4 pt-5 pb-3 border-b border-[#242426]">
-        <button data-back-feed class="p-2 -ml-2 rounded-xl text-[#F04848] active:bg-[#28282B]">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <h1 class="text-[15.5px] font-semibold text-white">Calendar</h1>
-        <span class="text-[11px] font-medium text-[#9E9EA4]">Dec 2026</span>
-      </header>
-      <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4">
-        <div class="grid grid-cols-7 gap-1.5 text-center">
-          <div class="py-2 rounded-xl text-[#9E9EA4] text-[10px]">M<div class="text-white text-[12px] font-semibold mt-1">28</div></div>
-          <div class="py-2 rounded-xl text-[#9E9EA4] text-[10px]">T<div class="text-white text-[12px] font-semibold mt-1">29</div></div>
-          <div class="py-2 rounded-xl text-[#9E9EA4] text-[10px]">W<div class="text-white text-[12px] font-semibold mt-1">30</div></div>
-          <div class="py-2 rounded-xl bg-[#F04848] text-white/90 text-[10px] font-medium">T<div class="text-white text-[12px] font-bold mt-1">31</div></div>
-          <div class="py-2 rounded-xl text-[#9E9EA4] text-[10px]">F<div class="text-white text-[12px] font-semibold mt-1">1</div></div>
-          <div class="py-2 rounded-xl text-[#9E9EA4] text-[10px]">S<div class="text-white text-[12px] font-semibold mt-1">2</div></div>
-          <div class="py-2 rounded-xl text-[#9E9EA4] text-[10px]">S<div class="text-white text-[12px] font-semibold mt-1">3</div></div>
-        </div>
-        <div class="space-y-2.5">
-          <div class="text-[11px] font-semibold text-[#9E9EA4] uppercase tracking-wider px-1">Today's Classes • PGPYL 2025</div>
-          <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 flex gap-3">
-            <div class="w-1 rounded-full bg-[#F04848]"></div>
-            <div><div class="text-[13.5px] font-semibold text-white">Microeconomics</div><div class="text-[11.5px] text-[#9E9EA4] mt-0.5">09:00 AM – 10:30 AM • LT-2, AC Block</div></div>
-          </div>
-          <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 flex gap-3">
-            <div class="w-1 rounded-full bg-blue-500"></div>
-            <div><div class="text-[13.5px] font-semibold text-white">Financial Accounting</div><div class="text-[11.5px] text-[#9E9EA4] mt-0.5">11:00 AM – 12:30 PM • LT-1, AC Block</div></div>
-          </div>
-          <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 flex gap-3">
-            <div class="w-1 rounded-full bg-emerald-500"></div>
-            <div><div class="text-[13.5px] font-semibold text-white">Leadership Workshop</div><div class="text-[11.5px] text-[#9E9EA4] mt-0.5">02:30 PM – 04:00 PM • Auditorium</div></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         VIEW 5: DRIVE
-         ========================================== -->
-    <section id="view-drive" class="view view-hidden-right">
-      <header class="flex items-center justify-between px-4 pt-5 pb-3 border-b border-[#242426]">
-        <button data-back-feed class="p-2 -ml-2 rounded-xl text-[#F04848] active:bg-[#28282B]">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <h1 class="text-[15.5px] font-semibold text-white">Drive</h1>
-        <div class="w-8"></div>
-      </header>
-      <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4">
-        <div>
-          <div class="text-[11px] font-semibold text-[#9E9EA4] uppercase tracking-wider mb-2.5 px-1">Folders</div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div data-toast="Opened PGPYL Term 1" class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 active:bg-[#242426] cursor-pointer">
-              <div class="text-[#F04848] mb-2"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg></div>
-              <div class="text-[12.5px] font-semibold text-white">PGPYL Term 1</div>
-              <div class="text-[10.5px] text-[#9E9EA4]">14 files</div>
-            </div>
-            <div data-toast="Opened Course Handouts" class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 active:bg-[#242426] cursor-pointer">
-              <div class="text-[#F04848] mb-2"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg></div>
-              <div class="text-[12.5px] font-semibold text-white">Course Handouts</div>
-              <div class="text-[10.5px] text-[#9E9EA4]">8 files</div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="text-[11px] font-semibold text-[#9E9EA4] uppercase tracking-wider mb-2.5 px-1">Recent Files</div>
-          <div class="space-y-2">
-            <div data-toast="Downloading Micro_Syllabus.pdf..." class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3 flex items-center justify-between cursor-pointer active:bg-[#242426]">
-              <div><div class="text-[12.5px] font-medium text-white">Micro_Syllabus_2025.pdf</div><div class="text-[10.5px] text-[#9E9EA4]">1.4 MB • Updated Dec 28</div></div>
-              <span class="text-[10px] font-semibold text-[#F04848]">PDF</span>
-            </div>
-            <div data-toast="Downloading Term1_CasePack.zip..." class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3 flex items-center justify-between cursor-pointer active:bg-[#242426]">
-              <div><div class="text-[12.5px] font-medium text-white">Term1_CasePack.zip</div><div class="text-[10.5px] text-[#9E9EA4]">12.8 MB • Updated Dec 24</div></div>
-              <span class="text-[10px] font-semibold text-[#9E9EA4]">ZIP</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         VIEW 6: BOOTHS
-         ========================================== -->
-    <section id="view-booths" class="view view-hidden-right">
-      <header class="flex items-center justify-between px-4 pt-5 pb-3 border-b border-[#242426]">
-        <button data-back-feed class="p-2 -ml-2 rounded-xl text-[#F04848] active:bg-[#28282B]">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <h1 class="text-[15.5px] font-semibold text-white">Booths</h1>
-        <div class="w-8"></div>
-      </header>
-      <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-2.5">
-        <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 flex items-center justify-between">
-          <div><div class="text-[13px] font-semibold text-white">Consulting Club</div><div class="text-[11px] text-[#9E9EA4]">312 members</div></div>
-          <button class="join-booth-btn px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#F04848] text-white transition">Join</button>
-        </div>
-        <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 flex items-center justify-between">
-          <div><div class="text-[13px] font-semibold text-white">Finance Club</div><div class="text-[11px] text-[#9E9EA4]">248 members</div></div>
-          <button class="join-booth-btn joined px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#28282B] text-[#9E9EA4] border border-[#333336] transition">Joined</button>
-        </div>
-        <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 flex items-center justify-between">
-          <div><div class="text-[13px] font-semibold text-white">Entrepreneurship Cell</div><div class="text-[11px] text-[#9E9EA4]">189 members</div></div>
-          <button class="join-booth-btn px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#F04848] text-white transition">Join</button>
-        </div>
-        <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 flex items-center justify-between">
-          <div><div class="text-[13px] font-semibold text-white">Tech & Analytics Club</div><div class="text-[11px] text-[#9E9EA4]">276 members</div></div>
-          <button class="join-booth-btn px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#F04848] text-white transition">Join</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         VIEW 7: SERVICE ADMINISTRATION
-         ========================================== -->
-    <section id="view-service" class="view view-hidden-right">
-      <header class="flex items-center justify-between px-4 pt-5 pb-3 border-b border-[#242426]">
-        <button data-back-feed class="p-2 -ml-2 rounded-xl text-[#F04848] active:bg-[#28282B]">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <h1 class="text-[15.5px] font-semibold text-white">Service administration</h1>
-        <button id="btn-new-ticket" class="text-[12px] font-semibold text-[#F04848] px-2 py-1">+ New</button>
-      </header>
-      <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-2.5" id="service-ticket-list">
-        <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 flex items-center justify-between">
-          <div><div class="text-[13px] font-semibold text-white">Hostel Maintenance (C25)</div><div class="text-[11px] text-[#9E9EA4]">#REQ-2041 • Dec 27</div></div>
-          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold">Resolved</span>
-        </div>
-        <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 flex items-center justify-between">
-          <div><div class="text-[13px] font-semibold text-white">Wi-Fi Access Request</div><div class="text-[11px] text-[#9E9EA4]">#REQ-2088 • Dec 30</div></div>
-          <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-semibold">Open</span>
-        </div>
-        <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 flex items-center justify-between">
-          <div><div class="text-[13px] font-semibold text-white">ID Card Reprint</div><div class="text-[11px] text-[#9E9EA4]">#REQ-1952 • Dec 12</div></div>
-          <span class="px-2.5 py-0.5 rounded-full bg-[#2C2C2E] text-[#9E9EA4] text-[10px] font-semibold">Closed</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         VIEW 8: EXTERNAL LINKS
-         ========================================== -->
-    <section id="view-external" class="view view-hidden-right">
-      <header class="flex items-center justify-between px-4 pt-5 pb-3 border-b border-[#242426]">
-        <button data-back-feed class="p-2 -ml-2 rounded-xl text-[#F04848] active:bg-[#28282B]">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <h1 class="text-[15.5px] font-semibold text-white">External links</h1>
-        <div class="w-8"></div>
-      </header>
-      <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-2.5">
-        <button data-toast="Opening ISB Learning Portal (LMS)..." class="w-full text-left bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-4 flex items-center justify-between active:bg-[#242426]">
-          <div><div class="text-[13.5px] font-semibold text-white">ISB Learning Portal (LMS)</div><div class="text-[11px] text-[#9E9EA4] mt-0.5">Access courses, quizzes & submissions</div></div>
-          <span class="text-[#F04848] text-[16px]">↗</span>
-        </button>
-        <button data-toast="Opening ISB Library Resources..." class="w-full text-left bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-4 flex items-center justify-between active:bg-[#242426]">
-          <div><div class="text-[13.5px] font-semibold text-white">ISB Library Resources</div><div class="text-[11px] text-[#9E9EA4] mt-0.5">E-journals, databases & research archives</div></div>
-          <span class="text-[#F04848] text-[16px]">↗</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         VIEW 9: DIGIICAMPUS SUPPORT
-         ========================================== -->
-    <section id="view-support" class="view view-hidden-right">
-      <header class="flex items-center justify-between px-4 pt-5 pb-3 border-b border-[#242426]">
-        <button data-back-feed class="p-2 -ml-2 rounded-xl text-[#F04848] active:bg-[#28282B]">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <h1 class="text-[15.5px] font-semibold text-white">Digiicampus support</h1>
-        <div class="w-8"></div>
-      </header>
-      <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4">
-        <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-4">
-          <div class="text-[13px] font-semibold text-white">IT Helpdesk Contact</div>
-          <div class="text-[11.5px] text-[#9E9EA4] mt-1">Email: support@isb.edu • Ext: 4000</div>
-        </div>
-        <div class="space-y-2">
-          <div class="text-[11px] font-semibold text-[#9E9EA4] uppercase tracking-wider px-1">Quick Feedback</div>
-          <textarea id="support-msg" rows="3" placeholder="Describe your issue or feedback..." class="w-full bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3 text-[12.5px] text-white outline-none focus:border-[#F04848]"></textarea>
-          <button id="btn-send-support" class="w-full py-2.5 rounded-xl bg-[#F04848] text-white text-[13px] font-semibold active:opacity-90">Submit Ticket</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         VIEW 10: HELP & REMINDERS (Bottom Nav)
-         ========================================== -->
-    <section id="view-help" class="view view-hidden-right">
-      <header class="flex items-center justify-between px-4 pt-5 pb-3 border-b border-[#242426]">
-        <button data-back-feed class="p-2 -ml-2 rounded-xl text-[#F04848] active:bg-[#28282B]">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <h1 class="text-[15.5px] font-semibold text-white">Help</h1>
-        <div class="w-8"></div>
-      </header>
-      <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-2.5">
-        <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-4">
-          <div class="text-[13px] font-semibold text-white">Campus Security (24x7)</div>
-          <div class="text-[11.5px] text-[#F04848] font-medium mt-0.5">+91 40 2300 7000</div>
-        </div>
-        <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-4">
-          <div class="text-[13px] font-semibold text-white">Medical Centre</div>
-          <div class="text-[11.5px] text-[#9E9EA4] mt-0.5">Near SV-01 Block • Ext: 4102</div>
-        </div>
-      </div>
-    </section>
-
-    <section id="view-reminders" class="view view-hidden-right">
-      <header class="flex items-center justify-between px-4 pt-5 pb-3 border-b border-[#242426]">
-        <button data-back-feed class="p-2 -ml-2 rounded-xl text-[#F04848] active:bg-[#28282B]">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <h1 class="text-[15.5px] font-semibold text-white">Reminders</h1>
-        <div class="w-8"></div>
-      </header>
-      <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-2.5">
-        <label class="flex items-center gap-3 bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 cursor-pointer">
-          <input type="checkbox" class="accent-[#F04848] w-4 h-4" />
-          <div><div class="text-[13px] font-medium text-white">Submit Microeconomics Case</div><div class="text-[10.5px] text-[#9E9EA4]">Due Jan 2, 11:59 PM</div></div>
-        </label>
-        <label class="flex items-center gap-3 bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 cursor-pointer">
-          <input type="checkbox" checked class="accent-[#F04848] w-4 h-4" />
-          <div><div class="text-[13px] font-medium text-white line-through opacity-60">Complete Hostel Check-in</div><div class="text-[10.5px] text-[#9E9EA4]">Completed</div></div>
-        </label>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         VIEW 11: STUDENT LOGIN (After Sign Out)
-         ========================================== -->
-    <section id="view-login" class="view view-hidden-right z-[90] justify-center px-6 bg-[#121212]">
-      <div class="text-center mb-8">
-        <div class="inline-flex items-center gap-2 mb-3">
-          <span class="text-[#F04848] font-bold text-[22px] tracking-tight">digiicampus</span>
-        </div>
-        <h2 class="text-[18px] font-semibold text-white">Student Sign In</h2>
-        <p class="text-[12px] text-[#9E9EA4] mt-1">Indian School of Business • PGPYL</p>
-      </div>
-      <div class="bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-5 space-y-3.5">
-        <div>
-          <label class="text-[11px] text-[#9E9EA4]">Registration ID</label>
-          <input type="text" value="142510154" class="w-full mt-1 bg-[#242426] border border-[#333336] rounded-xl px-3.5 py-2.5 text-[13px] text-white outline-none" />
-        </div>
-        <div>
-          <label class="text-[11px] text-[#9E9EA4]">Password</label>
-          <input type="password" value="••••••••" class="w-full mt-1 bg-[#242426] border border-[#333336] rounded-xl px-3.5 py-2.5 text-[13px] text-white outline-none" />
-        </div>
-        <button id="btn-demo-signin" class="w-full py-2.5 rounded-xl bg-[#F04848] text-white text-[13.5px] font-semibold active:opacity-90 mt-2">
-          Sign in as Anshika Srivastava
-        </button>
-      </div>
-    </section>
-
-    <!-- Switch Account Bottom Sheet -->
-    <div id="switch-modal" class="hidden absolute inset-0 z-[85] bg-black/60 flex items-end justify-center">
-      <div class="w-full bg-[#1C1C1E] rounded-t-[24px] p-5 border-t border-[#2C2C2E] space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-[15px] font-semibold text-white">Switch account</h3>
-          <button id="btn-close-switch" class="text-[#9E9EA4] text-[18px]">✕</button>
-        </div>
-        <div class="flex items-center gap-3 p-3 rounded-xl bg-[#242426] border border-[#F04848]/40">
-          <div class="w-10 h-10 rounded-full bg-[#2C2C2E] flex items-center justify-center text-[#F04848] font-bold text-[13px]">AS</div>
-          <div class="flex-1"><div class="text-[13px] font-semibold text-white">Anshika Srivastava</div><div class="text-[10.5px] text-[#9E9EA4]">142510154 • Student</div></div>
-          <span class="text-[#4ADE80] text-[11px] font-semibold">Active</span>
-        </div>
-        <button id="btn-add-account" class="w-full py-2.5 rounded-xl border border-dashed border-[#3F3F46] text-[#D4D4DA] text-[12.5px] font-medium">+ Add another account</button>
-      </div>
+      <div class="code-white" id="sheet-code-container" style="padding:18px;"></div>
+      <div style="margin-top:16px;font-size:15px;font-weight:600;letter-spacing:1.5px;">142510154</div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Hold this up to the reader</div>
     </div>
 
-    <!-- Sign Out Confirmation Modal -->
-    <div id="signout-modal" class="hidden absolute inset-0 z-[85] bg-black/65 flex items-center justify-center px-6">
-      <div class="w-full max-w-[300px] bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-5 text-center space-y-4">
-        <div>
-          <h3 class="text-[15.5px] font-semibold text-white">Sign out?</h3>
-          <p class="text-[12px] text-[#9E9EA4] mt-1">Are you sure you want to sign out of your Digiicampus account?</p>
-        </div>
-        <div class="flex gap-2.5">
-          <button id="btn-cancel-signout" class="flex-1 py-2 rounded-xl bg-[#28282B] text-white text-[12.5px] font-medium">Cancel</button>
-          <button id="btn-confirm-signout" class="flex-1 py-2 rounded-xl bg-[#F04848] text-white text-[12.5px] font-semibold">Sign out</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- New Service Request Modal -->
-    <div id="ticket-modal" class="hidden absolute inset-0 z-[85] bg-black/65 flex items-center justify-center px-5">
-      <div class="w-full bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-5 space-y-3">
-        <h3 class="text-[15px] font-semibold text-white">New Service Request</h3>
-        <input id="ticket-title-input" type="text" placeholder="Issue title (e.g., AC Not Cooling)" class="w-full bg-[#242426] border border-[#333336] rounded-xl px-3.5 py-2.5 text-[12.5px] text-white outline-none focus:border-[#F04848]" />
-        <div class="flex gap-2">
-          <button id="btn-cancel-ticket" class="flex-1 py-2 rounded-xl bg-[#28282B] text-white text-[12.5px]">Cancel</button>
-          <button id="btn-submit-ticket" class="flex-1 py-2 rounded-xl bg-[#F04848] text-white text-[12.5px] font-semibold">Create</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==========================================
-         EXPANDED BARCODE / QR BOTTOM SHEET MODAL
-         ========================================== -->
-    <div id="sheet-scrim" class="sheet-scrim"></div>
-    <div id="bottom-sheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-      <!-- Drag handle -->
-      <div class="w-11 h-1 rounded-full bg-[#4A4A52] mx-auto mb-3"></div>
-
-      <!-- Header -->
-      <div class="flex items-center justify-between mb-5">
-        <h3 id="sheet-title" class="text-[16px] font-semibold text-white">Barcode</h3>
-        <button id="btn-close-sheet" aria-label="Close" class="w-9 h-9 rounded-full bg-[#36363C] text-[#E4E4E7] flex items-center justify-center active:bg-[#46464E] transition">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Large Barcode View -->
-      <div id="sheet-barcode-wrap" class="bg-white rounded-[16px] px-4 py-5 flex flex-col items-center">
-        <svg class="w-full h-[96px]" viewBox="0 0 280 58" preserveAspectRatio="none">
-          <g fill="#111111" id="svg-sheet-barcode-bars"></g>
-        </svg>
-        <span class="text-[#27272A] text-[12px] font-medium tracking-[0.16em] mt-2">142510154</span>
-      </div>
-
-      <!-- Large QR View -->
-      <div id="sheet-qr-wrap" class="hidden bg-white rounded-[16px] p-6 flex-col items-center justify-center">
-        <svg class="w-[180px] h-[180px]" viewBox="0 0 100 100" id="svg-sheet-qr-code"></svg>
-      </div>
-
-      <div class="text-center mt-5">
-        <div class="text-[16.5px] font-semibold text-white tracking-[0.06em]">142510154</div>
-        <p class="text-[12px] text-[#9E9EA4] mt-1">Hold this up to the reader</p>
-      </div>
-    </div>
-
-    <!-- Subtle Feedback Toast -->
-    <div id="toast" class="toast"></div>
   </div>
 
   <script>
-    (function () {
-      // ---------- Deterministic Barcode Generator ----------
-      function renderBarcode(groupEl) {
-        const pattern = [
-          3, 2, 1, 2, 4, 1, 2, 1, 1, 3, 2, 1, 4, 2, 1, 1, 3, 2, 1, 2,
-          2, 1, 4, 1, 3, 1, 2, 2, 1, 3, 2, 1, 1, 4, 2, 1, 2, 1, 3, 2,
-          1, 2, 3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 2, 1, 3, 2, 1, 1, 3, 2
-        ];
-        let x = 6;
-        let isBar = true;
-        const unit = 2.25;
-        let svg = '';
-        for (const w of pattern) {
-          const width = w * unit;
-          if (isBar && x + width <= 274) {
-            svg += `<rect x="${x.toFixed(1)}" y="2" width="${width.toFixed(1)}" height="54" />`;
-          }
-          x += width;
-          isBar = !isBar;
-        }
-        groupEl.innerHTML = svg;
+    let codeMode = 'barcode';
+
+    const barcodeSVG = (h) => `
+      <svg width="100%" height="${h}" viewBox="0 0 260 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" width="3" height="60" fill="#111"/><rect x="11" width="6" height="60" fill="#111"/>
+        <rect x="21" width="2" height="60" fill="#111"/><rect x="27" width="5" height="60" fill="#111"/>
+        <rect x="37" width="3" height="60" fill="#111"/><rect x="45" width="7" height="60" fill="#111"/>
+        <rect x="57" width="2" height="60" fill="#111"/><rect x="64" width="4" height="60" fill="#111"/>
+        <rect x="73" width="6" height="60" fill="#111"/><rect x="84" width="2" height="60" fill="#111"/>
+        <rect x="91" width="5" height="60" fill="#111"/><rect x="101" width="3" height="60" fill="#111"/>
+        <rect x="109" width="7" height="60" fill="#111"/><rect x="121" width="2" height="60" fill="#111"/>
+        <rect x="128" width="4" height="60" fill="#111"/><rect x="137" width="6" height="60" fill="#111"/>
+        <rect x="148" width="3" height="60" fill="#111"/><rect x="156" width="5" height="60" fill="#111"/>
+        <rect x="166" width="2" height="60" fill="#111"/><rect x="173" width="6" height="60" fill="#111"/>
+        <rect x="184" width="4" height="60" fill="#111"/><rect x="193" width="2" height="60" fill="#111"/>
+        <rect x="200" width="7" height="60" fill="#111"/><rect x="212" width="3" height="60" fill="#111"/>
+        <rect x="220" width="5" height="60" fill="#111"/><rect x="230" width="2" height="60" fill="#111"/>
+        <rect x="237" width="6" height="60" fill="#111"/><rect x="248" width="4" height="60" fill="#111"/>
+      </svg>`;
+
+    const qrSVG = (size) => `
+      <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="6" width="28" height="28" fill="none" stroke="#111" stroke-width="6"/>
+        <rect x="14" y="14" width="12" height="12" fill="#111"/>
+        <rect x="66" y="6" width="28" height="28" fill="none" stroke="#111" stroke-width="6"/>
+        <rect x="74" y="14" width="12" height="12" fill="#111"/>
+        <rect x="6" y="66" width="28" height="28" fill="none" stroke="#111" stroke-width="6"/>
+        <rect x="14" y="74" width="12" height="12" fill="#111"/>
+        <rect x="44" y="12" width="8" height="8" fill="#111"/><rect x="44" y="28" width="8" height="16" fill="#111"/>
+        <rect x="12" y="44" width="16" height="8" fill="#111"/><rect x="44" y="52" width="12" height="12" fill="#111"/>
+        <rect x="64" y="44" width="12" height="8" fill="#111"/><rect x="82" y="44" width="10" height="18" fill="#111"/>
+        <rect x="44" y="72" width="10" height="18" fill="#111"/><rect x="64" y="64" width="14" height="10" fill="#111"/>
+        <rect x="80" y="76" width="12" height="14" fill="#111"/>
+      </svg>`;
+
+    function renderCodes() {
+      const cardEl = document.getElementById('card-code-container');
+      const sheetEl = document.getElementById('sheet-code-container');
+      const titleEl = document.getElementById('sheet-title');
+      if (codeMode === 'barcode') {
+        cardEl.innerHTML = `${barcodeSVG(48)}<div class="code-number">142510154</div>`;
+        sheetEl.innerHTML = `${barcodeSVG(90)}<div class="code-number">142510154</div>`;
+        titleEl.textContent = 'Barcode';
+      } else {
+        cardEl.innerHTML = `${qrSVG(82)}<div class="code-number">142510154</div>`;
+        sheetEl.innerHTML = `${qrSVG(180)}`;
+        titleEl.textContent = 'QR Code';
       }
+    }
 
-      // ---------- Deterministic Clean QR Code Generator ----------
-      function renderQR(svgEl) {
-        const size = 21;
-        const cell = 100 / size;
-        let out = '<rect width="100" height="100" fill="#ffffff"/>';
+    function setCodeMode(mode) {
+      codeMode = mode;
+      document.getElementById('btn-barcode').classList.toggle('active', mode === 'barcode');
+      document.getElementById('btn-qr').classList.toggle('active', mode === 'qr');
+      renderCodes();
+    }
 
-        function finder(ox, oy) {
-          out += `<rect x="${ox * cell}" y="${oy * cell}" width="${7 * cell}" height="${7 * cell}" fill="#111111"/>`;
-          out += `<rect x="${(ox + 1) * cell}" y="${(oy + 1) * cell}" width="${5 * cell}" height="${5 * cell}" fill="#ffffff"/>`;
-          out += `<rect x="${(ox + 2) * cell}" y="${(oy + 2) * cell}" width="${3 * cell}" height="${3 * cell}" fill="#111111"/>`;
-        }
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('screen-' + name);
+      if (target) target.classList.add('active');
 
-        finder(0, 0);
-        finder(size - 7, 0);
-        finder(0, size - 7);
-
-        // Pseudo-random data modules seeded from ID "142510154"
-        let seed = 142510154;
-        const rand = () => {
-          seed = (seed * 1664525 + 1013904223) % 4294967296;
-          return seed / 4294967296;
-        };
-
-        for (let r = 0; r < size; r++) {
-          for (let c = 0; c < size; c++) {
-            const inTopLeft = r < 8 && c < 8;
-            const inTopRight = r < 8 && c >= size - 8;
-            const inBottomLeft = r >= size - 8 && c < 8;
-            if (inTopLeft || inTopRight || inBottomLeft) continue;
-            if (rand() > 0.48) {
-              out += `<rect x="${c * cell}" y="${r * cell}" width="${(cell + 0.15).toFixed(2)}" height="${(cell + 0.15).toFixed(2)}" fill="#111111"/>`;
-            }
-          }
-        }
-        svgEl.innerHTML = out;
-      }
-
-      renderBarcode(document.getElementById('svg-barcode-bars'));
-      renderBarcode(document.getElementById('svg-sheet-barcode-bars'));
-      renderQR(document.getElementById('svg-qr-code'));
-      renderQR(document.getElementById('svg-sheet-qr-code'));
-
-      // ---------- Toast Helper ----------
-      const toastEl = document.getElementById('toast');
-      let toastTimer;
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
-      }
-
-      // ---------- View Switching ----------
-      const viewFeed = document.getElementById('view-feed');
-      const viewIdCard = document.getElementById('view-idcard');
-      const drawerScrim = document.getElementById('drawer-scrim');
-      const drawerPanel = document.getElementById('drawer-panel');
-
-      function openDrawer() {
-        drawerScrim.classList.add('open');
-        drawerPanel.classList.add('open');
-      }
-
-      function closeDrawer() {
-        drawerScrim.classList.remove('open');
-        drawerPanel.classList.remove('open');
-      }
-
-      function openIdCard() {
-        closeDrawer();
-        showView('view-idcard');
-      }
-
-      function backToFeed() {
-        closeSheet();
-        document.querySelectorAll('.view').forEach((v) => {
-          if (v.id !== 'view-feed') {
-            v.classList.remove('view-active');
-            v.classList.add('view-hidden-right');
-          }
-        });
-      }
-
-      function showView(viewId) {
-        closeDrawer();
-        closeSheet();
-        document.querySelectorAll('.view').forEach((v) => {
-          if (v.id === viewId) {
-            v.classList.remove('view-hidden-right');
-            v.classList.add('view-active');
-          } else if (v.id !== 'view-feed') {
-            v.classList.remove('view-active');
-            v.classList.add('view-hidden-right');
-          }
-        });
-      }
-
-      document.getElementById('btn-open-drawer').addEventListener('click', openDrawer);
-      drawerScrim.addEventListener('click', closeDrawer);
-      document.getElementById('btn-open-id-top').addEventListener('click', openIdCard);
-      document.getElementById('btn-drawer-profile').addEventListener('click', openIdCard);
-      document.getElementById('btn-back-feed').addEventListener('click', backToFeed);
-
-      document.querySelectorAll('[data-back-feed]').forEach((btn) => btn.addEventListener('click', backToFeed));
-      document.querySelectorAll('.drawer-nav-btn').forEach((btn) => {
-        btn.addEventListener('click', () => showView(btn.dataset.navView));
+      const showNav = ['feed', 'help', 'reminders'].includes(name);
+      document.getElementById('bottom-nav').style.display = showNav ? 'flex' : 'none';
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === name);
       });
+    }
 
-      // Booths Join / Joined Toggle
-      document.querySelectorAll('.join-booth-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const joined = btn.classList.toggle('joined');
-          if (joined) {
-            btn.textContent = 'Joined';
-            btn.className = 'join-booth-btn joined px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#28282B] text-[#9E9EA4] border border-[#333336] transition';
-            showToast('Joined booth');
-          } else {
-            btn.textContent = 'Join';
-            btn.className = 'join-booth-btn px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-[#F04848] text-white transition';
-            showToast('Left booth');
-          }
-        });
-      });
+    function openDrawer() {
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('drawer-backdrop').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('drawer-backdrop').classList.remove('open');
+    }
 
-      // Support Submit
-      document.getElementById('btn-send-support').addEventListener('click', () => {
-        const msg = document.getElementById('support-msg');
-        if (!msg.value.trim()) return showToast('Please enter a message');
-        msg.value = '';
-        showToast('Support ticket submitted!');
-      });
+    function openSheet() {
+      document.getElementById('sheet').classList.add('open');
+      document.getElementById('sheet-backdrop').classList.add('open');
+    }
+    function closeSheet() {
+      document.getElementById('sheet').classList.remove('open');
+      document.getElementById('sheet-backdrop').classList.remove('open');
+    }
 
-      // Switch Account Modal
-      const switchModal = document.getElementById('switch-modal');
-      document.getElementById('btn-open-switch-account').addEventListener('click', () => { closeDrawer(); switchModal.classList.remove('hidden'); });
-      document.getElementById('btn-close-switch').addEventListener('click', () => switchModal.classList.add('hidden'));
-      document.getElementById('btn-add-account').addEventListener('click', () => showToast('Demo mode: single student account active'));
+    function selectPill(el) {
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+    }
 
-      // Sign Out Modal -> Login View
-      const signoutModal = document.getElementById('signout-modal');
-      document.getElementById('btn-open-signout').addEventListener('click', () => { closeDrawer(); signoutModal.classList.remove('hidden'); });
-      document.getElementById('btn-cancel-signout').addEventListener('click', () => signoutModal.classList.add('hidden'));
-      document.getElementById('btn-confirm-signout').addEventListener('click', () => {
-        signoutModal.classList.add('hidden');
-        showView('view-login');
-      });
-      document.getElementById('btn-demo-signin').addEventListener('click', () => {
-        backToFeed();
-        showToast('Signed in as Anshika Srivastava');
-      });
+    function submitRequest() {
+      const cat = document.getElementById('req-category').value;
+      const note = document.getElementById('req-note').value.trim() || 'Request submitted';
+      const list = document.getElementById('req-list');
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<div class="card-title">${cat}</div><div class="card-sub">${note} · Just now</div><span class="status-chip">Open</span>`;
+      list.prepend(card);
+      document.getElementById('req-note').value = '';
+    }
 
-      // Service Request New Ticket Modal
-      const ticketModal = document.getElementById('ticket-modal');
-      document.getElementById('btn-new-ticket').addEventListener('click', () => ticketModal.classList.remove('hidden'));
-      document.getElementById('btn-cancel-ticket').addEventListener('click', () => ticketModal.classList.add('hidden'));
-      document.getElementById('btn-submit-ticket').addEventListener('click', () => {
-        const input = document.getElementById('ticket-title-input');
-        const title = input.value.trim();
-        if (!title) return showToast('Enter a request title');
-        const list = document.getElementById('service-ticket-list');
-        const item = document.createElement('div');
-        item.className = 'bg-[#1C1C1E] border border-[#2C2C2E] rounded-2xl p-3.5 flex items-center justify-between';
-        item.innerHTML = `<div><div class="text-[13px] font-semibold text-white">${title}</div><div class="text-[11px] text-[#9E9EA4]">#REQ-2099 • Just now</div></div><span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-semibold">Open</span>`;
-        list.prepend(item);
-        input.value = '';
-        ticketModal.classList.add('hidden');
-        showToast('Service request created');
-      });
-
-      // ---------- Filter Pills ----------
-      const filterPills = document.querySelectorAll('.filter-pill');
-      const emptyTitle = document.getElementById('empty-state-title');
-      const emptySub = document.getElementById('empty-state-sub');
-
-      filterPills.forEach((pill) => {
-        pill.addEventListener('click', () => {
-          filterPills.forEach((p) => {
-            p.classList.remove('active', 'border-[#F04848]', 'text-[#F04848]', 'bg-[rgba(240,72,72,0.14)]');
-            p.classList.add('border-[#333336]', 'text-white', 'bg-[#28282B]');
-          });
-          pill.classList.add('active', 'border-[#F04848]', 'text-[#F04848]', 'bg-[rgba(240,72,72,0.14)]');
-          pill.classList.remove('border-[#333336]', 'text-white', 'bg-[#28282B]');
-
-          const label = pill.dataset.filter;
-          if (label === 'Notice') {
-            emptyTitle.textContent = 'No notices yet';
-            emptySub.textContent = 'Official notices and announcements shared with you will appear here.';
-          } else if (label === 'Polls') {
-            emptyTitle.textContent = 'No polls yet';
-            emptySub.textContent = 'Campus polls and quick surveys will show up here.';
-          } else {
-            emptyTitle.textContent = 'No posts yet';
-            emptySub.textContent = 'Updates, notices, polls and events shared with you will show up here.';
-          }
-        });
-      });
-
-      // ---------- Bottom Nav ----------
-      const navBtns = document.querySelectorAll('.nav-btn');
-      navBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          navBtns.forEach((b) => {
-            b.classList.remove('bg-[#2A2A2E]', 'text-[#F04848]');
-            b.classList.add('text-[#C4C4CA]');
-          });
-          btn.classList.add('bg-[#2A2A2E]', 'text-[#F04848]');
-          btn.classList.remove('text-[#C4C4CA]');
-          if (btn.dataset.nav === 'Feed') backToFeed();
-          else if (btn.dataset.nav === 'Help') showView('view-help');
-          else if (btn.dataset.nav === 'Reminders') showView('view-reminders');
-        });
-      });
-
-      // ---------- Quick action toasts ----------
-      document.getElementById('btn-notifications').addEventListener('click', () => showToast('21 unread notifications'));
-      document.getElementById('btn-search').addEventListener('click', () => showToast('Search posts'));
-      document.getElementById('btn-filter-options').addEventListener('click', () => showToast('Filter options'));
-      document.getElementById('btn-fab').addEventListener('click', () => showToast('Create new post'));
-
-      document.querySelectorAll('[data-toast]').forEach((el) => {
-        el.addEventListener('click', () => showToast(el.dataset.toast));
-      });
-
-      // ---------- Drawer Collapsible Accordions ----------
-      document.querySelectorAll('.accordion-toggle').forEach((toggle) => {
-        toggle.addEventListener('click', () => {
-          const targetId = 'accordion-' + toggle.dataset.accordion;
-          const content = document.getElementById(targetId);
-          const chevron = toggle.querySelector('.chevron-icon');
-          content.classList.toggle('collapsed');
-          chevron.classList.toggle('rotated');
-        });
-      });
-
-      // ---------- ID Card Barcode / QR Toggle ----------
-      let currentMode = 'barcode';
-      const toggleBarcode = document.getElementById('toggle-barcode');
-      const toggleQr = document.getElementById('toggle-qr');
-      const cardBarcodeWrap = document.getElementById('card-barcode-wrap');
-      const cardQrWrap = document.getElementById('card-qr-wrap');
-      const sheetBarcodeWrap = document.getElementById('sheet-barcode-wrap');
-      const sheetQrWrap = document.getElementById('sheet-qr-wrap');
-      const sheetTitle = document.getElementById('sheet-title');
-
-      function setMode(mode) {
-        currentMode = mode;
-        if (mode === 'barcode') {
-          toggleBarcode.classList.add('bg-[#3A3A3F]', 'text-[#F04848]');
-          toggleBarcode.classList.remove('text-[#9E9EA4]');
-          toggleQr.classList.remove('bg-[#3A3A3F]', 'text-[#F04848]');
-          toggleQr.classList.add('text-[#9E9EA4]');
-
-          cardBarcodeWrap.classList.remove('hidden');
-          cardBarcodeWrap.classList.add('flex');
-          cardQrWrap.classList.add('hidden');
-          cardQrWrap.classList.remove('flex');
-
-          sheetBarcodeWrap.classList.remove('hidden');
-          sheetBarcodeWrap.classList.add('flex');
-          sheetQrWrap.classList.add('hidden');
-          sheetQrWrap.classList.remove('flex');
-          sheetTitle.textContent = 'Barcode';
-        } else {
-          toggleQr.classList.add('bg-[#3A3A3F]', 'text-[#F04848]');
-          toggleQr.classList.remove('text-[#9E9EA4]');
-          toggleBarcode.classList.remove('bg-[#3A3A3F]', 'text-[#F04848]');
-          toggleBarcode.classList.add('text-[#9E9EA4]');
-
-          cardQrWrap.classList.remove('hidden');
-          cardQrWrap.classList.add('flex');
-          cardBarcodeWrap.classList.add('hidden');
-          cardBarcodeWrap.classList.remove('flex');
-
-          sheetQrWrap.classList.remove('hidden');
-          sheetQrWrap.classList.add('flex');
-          sheetBarcodeWrap.classList.add('hidden');
-          sheetBarcodeWrap.classList.remove('flex');
-          sheetTitle.textContent = 'QR Code';
-        }
-      }
-
-      toggleBarcode.addEventListener('click', () => setMode('barcode'));
-      toggleQr.addEventListener('click', () => setMode('qr'));
-
-      // ---------- Expanded Bottom Sheet ----------
-      const sheetScrim = document.getElementById('sheet-scrim');
-      const bottomSheet = document.getElementById('bottom-sheet');
-
-      function openSheet() {
-        sheetScrim.classList.add('open');
-        bottomSheet.classList.add('open');
-      }
-
-      function closeSheet() {
-        sheetScrim.classList.remove('open');
-        bottomSheet.classList.remove('open');
-      }
-
-      document.getElementById('id-code-trigger').addEventListener('click', openSheet);
-      document.getElementById('btn-close-sheet').addEventListener('click', closeSheet);
-      sheetScrim.addEventListener('click', closeSheet);
-    })();
+    renderCodes();
   </script>
 </body>
 </html>
